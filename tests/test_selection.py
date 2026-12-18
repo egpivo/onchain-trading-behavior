@@ -4,8 +4,9 @@ from latent_response_logit import selection as S
 
 
 def row(**kw):
-    base = dict(K=2, lam_d=0.3, delta_val=0.05, se_val=0.01, n_converged=6, min_mass=0.2, map_origins=[100, 100],
-                eff_rows=[50_000, 50_000], cos=0.95, ari=0.9, discrim=0.9)
+    K = kw.get("K", 2)  # per-class diagnostics have exactly K entries
+    base = dict(K=K, lam_d=0.3, delta_val=0.05, se_val=0.01, n_converged=6, min_mass=0.2, map_origins=[100] * K,
+                eff_rows=[50_000] * K, cos=0.95, ari=0.9, discrim=0.9)
     base.update(kw)
     return base
 

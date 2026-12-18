@@ -27,6 +27,7 @@ parameter uncertainty.
 | `selection` | admissibility and K-selection rules |
 | `rules` | gap-closing observable grouping baseline (fixed-group version of the class model) |
 | `scoring` | paired log-score gain, swap-weighted and equal-operator |
+| `validation` | input checks before building the engine's `Transform` / `Design` (invalid input raises `ValueError`; nothing is imputed) |
 
 ## Environment
 ```bash

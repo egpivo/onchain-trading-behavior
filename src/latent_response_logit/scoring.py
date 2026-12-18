@@ -19,12 +19,23 @@ def paired_loglik(D, fit_a, fit_b, idx):
 
 def by_cluster(diff, cluster):
     """Per-cluster sums of diff and counts (cluster: dense integer ids)."""
-    cluster = np.asarray(cluster)
+    diff, cluster = np.asarray(diff, float), np.asarray(cluster)
+    if diff.ndim != 1 or cluster.shape != diff.shape:
+        raise ValueError(f"diff and cluster ids must be 1-D of equal length, got {diff.shape} and {cluster.shape}")
+    if len(diff) == 0:
+        raise ValueError("no swaps to score")
+    if not np.issubdtype(cluster.dtype, np.integer) or cluster.min() < 0:
+        raise ValueError("cluster ids must be non-negative integers")
+    if not np.isfinite(diff).all():
+        raise ValueError("diff contains non-finite values")
     n = int(cluster.max()) + 1
     return np.bincount(cluster, diff, n), np.bincount(cluster, minlength=n).astype(float)
 
 
 def swap_weighted(diff):
+    diff = np.asarray(diff, float)
+    if diff.size == 0 or not np.isfinite(diff).all():
+        raise ValueError("diff must be non-empty and finite")
     return float(np.mean(diff))
 
 
@@ -32,6 +43,10 @@ def equal_operator(diff, operator, n_boot=2000, level=0.95, seed=0):
     """Equal-operator gain and its operator-bootstrap interval.
 
     Returns (gain, (lo, hi), n_operators)."""
+    if isinstance(n_boot, bool) or int(n_boot) != n_boot or n_boot < 1:
+        raise ValueError(f"n_boot must be a positive integer, got {n_boot}")
+    if not 0 < level < 1:
+        raise ValueError(f"level must lie in (0, 1), got {level}")
     s, c = by_cluster(diff, operator)
     keep = c > 0
     means = s[keep] / c[keep]
