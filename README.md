@@ -1,10 +1,10 @@
-# latent-response-logit
+# State-Conditional Trading Behavior Across Onchain Execution Identities
 
 [![tests](https://github.com/egpivo/onchain-trading-behavior/actions/workflows/ci.yml/badge.svg)](https://github.com/egpivo/onchain-trading-behavior/actions/workflows/ci.yml)
 
-A latent-class logit model for **address-level response heterogeneity** in event data.
+A research implementation of a latent-class logit model for identifying address-level heterogeneity in how onchain traders' buying probability responds to observed market states.
 
-The model studies how an address's probability of buying responds to observed market states, separating its baseline buying propensity from its response to those states.
+The model separates each address's baseline buying propensity from its state-dependent response, using exact latent-class marginalization and penalized marginal maximum likelihood estimation.
 
 ## Model
 
