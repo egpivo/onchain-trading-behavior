@@ -2,41 +2,160 @@
 
 [![tests](https://github.com/egpivo/onchain-trading-behavior/actions/workflows/ci.yml/badge.svg)](https://github.com/egpivo/onchain-trading-behavior/actions/workflows/ci.yml)
 
-A latent-class logit for **address-level response heterogeneity** in event data.
+A latent-class logit model for **address-level response heterogeneity** in event data.
 
-Each observational unit (here a signing address `o`) has
-- an intercept `alpha_o`: its baseline tendency to buy, on the log-odds scale, and
-- a latent class `z_o`, drawn once per unit, whose slopes act on the state centred within the unit.
+The model studies how an address's probability of buying responds to observed market states, separating its baseline buying propensity from its response to those states.
 
-The shared-response baseline keeps `alpha_o` and one flexible (spline) response to the state for every
-unit. The class model adds the class slopes. Keeping the two apart isolates a difference in responses on
-the log-odds scale. The models are compared by the held-out paired log score.
+## Model
 
-**Estimation.** Penalized marginal maximum likelihood:
-- the classes are summed out exactly;
-- Gaussian penalties are placed on the intercepts, spline and class slopes;
-- the optimiser is L-BFGS-B with an analytic gradient.
+Let $`o`$ index signing addresses and $`t`$ index their swaps. Let $`A_{ot}\in\{0,1\}`$ denote swap direction and $`s_{ot}`$ the observed market state.
 
-Class probabilities and predictions plug in the point estimate. They average over the class, not over
-parameter uncertainty.
+**1. Shared-response baseline**
+
+Each address has its own intercept, while all addresses share a flexible response to the state:
+
+```math
+\eta^{(0)}_{ot}
+=
+\gamma+\alpha_o+b(s_{ot}),
+\qquad
+b(s)=B(s)^\top\beta.
+```
+
+Here, $`B(s)`$ is an additive natural cubic spline basis. The address-specific intercept $`\alpha_o`$ captures baseline buying propensity.
+
+**2. Latent-class response model**
+
+Each address draws one latent class:
+
+```math
+z_o\sim\operatorname{Categorical}(\pi),
+```
+
+and its response to the state becomes:
+
+```math
+\eta^{(1)}_{ot}(k)
+=
+\eta^{(0)}_{ot}
++
+\tilde g_k^\top(x_{ot}-\bar x_o).
+```
+
+The state $`x_{ot}`$ is standardized using training data, and $`\bar x_o`$ is the address's fitting-period mean state.
+
+The outcome follows:
+
+```math
+A_{ot}\mid z_o=k
+\sim
+\operatorname{Bernoulli}
+\left(\sigma(\eta^{(1)}_{ot}(k))\right),
+\qquad
+\sigma(u)=\frac{1}{1+e^{-u}}.
+```
+
+Because the class-specific response acts on within-address centered states and has no intercept, classes represent different response profiles rather than different baseline buying propensities.
+
+## Bayesian interpretation and estimation
+
+The model has a Bayesian interpretation through independent Gaussian priors on the address intercepts, spline coefficients, and raw class slopes:
+
+```math
+\begin{aligned}
+\alpha_o &\sim \mathcal N(0,\lambda_\alpha^{-1}),\\
+\beta_j &\sim \mathcal N(0,\lambda_b^{-1}),\\
+\tilde g_{kj} &\sim \mathcal N(0,\lambda_\Delta^{-1}).
+\end{aligned}
+```
+
+The class probabilities are parameterized by unpenalized class logits:
+
+```math
+\pi_k=
+\frac{\exp(\rho_k)}
+{\sum_{\ell=1}^{K}\exp(\rho_\ell)}.
+```
+
+The intercept $`\gamma`$ and class logits $`\rho`$ are also unpenalized.
+
+Integrating out each address's latent class gives the marginal likelihood. The estimation objective is:
+
+```math
+\begin{aligned}
+\mathcal L(\theta)
+={}&
+\sum_o
+\log\left[
+\sum_{k=1}^{K}
+\pi_k
+\prod_{t\in\mathcal T_o}
+P(A_{ot}\mid s_{ot},o,z_o=k;\theta)
+\right]\\
+&-\frac{\lambda_\alpha}{2}\|\alpha\|^2
+-\frac{\lambda_b}{2}\|\beta\|^2
+-\frac{\lambda_\Delta}{2}\|\tilde g\|^2.
+\end{aligned}
+```
+
+The Gaussian log-prior terms induce the quadratic penalties. Latent classes are marginalized **exactly**, and the objective is optimized using L-BFGS-B with an analytic gradient.
+
+The resulting estimator is a **penalized marginal maximum likelihood estimate**, not full Bayesian posterior inference. The objective is not a normalizable log posterior. Predictions use plug-in parameter estimates and average over latent classes, but do not integrate over parameter uncertainty.
+
+## Class membership and prediction
+
+Given the fitted parameters, address-level class responsibilities are calculated using fitting-period observations only:
+
+```math
+r_{ok}
+=
+\frac{
+\hat\pi_k
+\prod_{t\in\mathcal T_o}
+P(A_{ot}\mid s_{ot},o,z_o=k;\hat\theta)
+}{
+\sum_{\ell=1}^{K}
+\hat\pi_\ell
+\prod_{t\in\mathcal T_o}
+P(A_{ot}\mid s_{ot},o,z_o=\ell;\hat\theta)
+}.
+```
+
+Predictions for subsequent swaps average over the latent classes:
+
+```math
+\widehat P(A_{ot}=a\mid s_{ot},o)
+=
+\sum_{k=1}^{K}
+r_{ok}
+P(A_{ot}=a\mid s_{ot},o,z_o=k;\hat\theta).
+```
+
+This is a plug-in predictive distribution, not a posterior predictive distribution.
 
 ## Layout
+
 | Module | Contents |
 |---|---|
-| `engine` | estimation engine (frozen; byte-identical to the version used in the paper, checked by a test) |
-| `selection` | admissibility and K-selection rules |
-| `rules` | gap-closing observable grouping baseline (fixed-group version of the class model) |
-| `scoring` | paired log-score gain, swap-weighted and equal-operator |
-| `validation` | input checks before building the engine's `Transform` / `Design` (invalid input raises `ValueError`; nothing is imputed) |
+| `engine` | Frozen estimation engine; byte-identical to the version used in the paper, checked by a test |
+| `selection` | Admissibility and K-selection rules |
+| `rules` | Gap-closing observable grouping baseline |
+| `scoring` | Paired log-score gain, swap-weighted and equal-operator |
+| `validation` | Input validation for `Transform` and `Design`; invalid inputs raise `ValueError`, with no imputation |
 
 ## Environment
+
 ```bash
-uv sync           # Python 3.12, numpy, scipy (+ pytest in the dev group)
+uv sync
 uv run pytest
 ```
 
+Python 3.12; NumPy and SciPy, with pytest in the development group.
+
 ## Data
-The analysis data and results are distributed separately as a Hugging Face dataset:
+
+Analysis data and results are distributed separately through Hugging Face:
+
 [`egpivo/onchain-trading-behavior-data`](https://huggingface.co/datasets/egpivo/onchain-trading-behavior-data)
-(CC BY-NC-SA 4.0; contains features derived from Binance market data). This repository
-contains no data.
+
+CC BY-NC-SA 4.0; contains features derived from Binance market data. This repository contains no data.
