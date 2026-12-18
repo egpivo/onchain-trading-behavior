@@ -1,5 +1,7 @@
 # latent-response-logit
 
+[![tests](https://github.com/egpivo/onchain-trading-behavior/actions/workflows/ci.yml/badge.svg)](https://github.com/egpivo/onchain-trading-behavior/actions/workflows/ci.yml)
+
 A latent-class logit for **address-level response heterogeneity** in event data.
 
 Each observational unit (here a signing address `o`) has
@@ -34,5 +36,7 @@ uv run pytest
 ```
 
 ## Data
-The analysis panels are distributed separately (HuggingFace dataset, link to be added). This repository
+The analysis data and results are distributed separately as a Hugging Face dataset:
+[`egpivo/onchain-trading-behavior-data`](https://huggingface.co/datasets/egpivo/onchain-trading-behavior-data)
+(CC BY-NC-SA 4.0; contains features derived from Binance market data). This repository
 contains no data.
