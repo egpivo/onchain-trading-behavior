@@ -29,7 +29,7 @@ Here, $`B(s)`$ is an additive natural cubic spline basis. The address-specific i
 Each address draws one latent class:
 
 ```math
-z_o\sim\operatorname{Categorical}(\pi),
+z_o\sim\mathrm{Categorical}(\pi),
 ```
 
 and its response to the state becomes:
@@ -49,7 +49,7 @@ The outcome follows:
 ```math
 A_{ot}\mid z_o=k
 \sim
-\operatorname{Bernoulli}
+\mathrm{Bernoulli}
 \left(\sigma(\eta^{(1)}_{ot}(k))\right),
 \qquad
 \sigma(u)=\frac{1}{1+e^{-u}}.
