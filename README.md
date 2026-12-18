@@ -1,5 +1,7 @@
 # latent-response-logit
 
+[![tests](https://github.com/egpivo/onchain-trading-behavior/actions/workflows/ci.yml/badge.svg)](https://github.com/egpivo/onchain-trading-behavior/actions/workflows/ci.yml)
+
 A latent-class logit for **address-level response heterogeneity** in event data.
 
 Each observational unit (here a signing address `o`) has
