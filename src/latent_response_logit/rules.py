@@ -28,6 +28,14 @@ def gap_closing_groups(origin, closes, scaled_gap, n_origins,
                        min_n=MIN_LARGE_GAP_SWAPS, min_share=MIN_CLOSING_SHARE, large_gap=LARGE_GAP):
     """Group 1 = addresses with >= min_n swaps at |scaled gap| >= large_gap, of which >= min_share closed
     the gap; group 0 = other addresses with fitting rows; -1 = addresses with no fitting rows."""
+    if isinstance(n_origins, bool) or int(n_origins) != n_origins or n_origins < 1:
+        raise ValueError(f"n_origins must be a positive integer, got {n_origins}")
+    if isinstance(min_n, bool) or int(min_n) != min_n or min_n < 1:
+        raise ValueError(f"min_n must be a positive integer, got {min_n}")
+    if not (np.isfinite(min_share) and 0 < min_share <= 1):
+        raise ValueError(f"min_share must lie in (0, 1], got {min_share}")
+    if not (np.isfinite(large_gap) and large_gap > 0):
+        raise ValueError(f"large_gap must be finite and > 0, got {large_gap}")
     origin = np.asarray(origin); closes = np.asarray(closes, float); scaled_gap = np.asarray(scaled_gap, float)
     if not (origin.ndim == closes.ndim == scaled_gap.ndim == 1) or not (len(origin) == len(closes) == len(scaled_gap)):
         raise ValueError("origin, closes and scaled_gap must be 1-D and of equal length")
@@ -50,7 +58,12 @@ def gap_closing_groups(origin, closes, scaled_gap, n_origins,
 def check_groups(groups, n_o, fit_origins):
     """Validate a fixed grouping: one integer label per address in -1..K-1, every group 0..K-1
     non-empty, and no fitting row on an address labelled -1. Returns (groups, K)."""
-    groups = np.asarray(groups)
+    groups = np.asarray(groups); fit_origins = np.asarray(fit_origins)
+    if fit_origins.ndim != 1 or not (np.issubdtype(fit_origins.dtype, np.integer) or fit_origins.size == 0):
+        raise ValueError("fit_origins must be a 1-D integer array")
+    if fit_origins.size and (fit_origins.min() < 0 or fit_origins.max() >= n_o):
+        raise ValueError(f"fit_origins must lie in 0..{n_o - 1}")
+    fit_origins = fit_origins.astype(np.int64)
     if groups.ndim != 1 or len(groups) != n_o:
         raise ValueError(f"groups must be 1-D with one entry per address ({n_o}), got shape {groups.shape}")
     if not np.issubdtype(groups.dtype, np.integer):
@@ -63,7 +76,7 @@ def check_groups(groups, n_o, fit_origins):
     empty = np.flatnonzero(np.bincount(groups[groups >= 0], minlength=K) == 0)
     if len(empty):
         raise ValueError(f"empty groups: {empty.tolist()}; labels must be 0..K-1 with every group used")
-    bad = np.unique(np.asarray(fit_origins)[groups[np.asarray(fit_origins)] < 0])
+    bad = np.unique(fit_origins[groups[fit_origins] < 0])
     if len(bad):
         raise ValueError(f"{len(bad)} addresses with fitting rows have group -1")
     return groups, K

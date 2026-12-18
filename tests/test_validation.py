@@ -19,13 +19,21 @@ def test_transform_rejects_inf(bad):
         V.transform(x, ["a", "b"])
 
 
-def test_transform_rejects_all_nan_feature_but_accepts_isolated_nan():
+def test_transform_rejects_any_nan_in_training():
     x = np.random.default_rng(0).normal(size=(50, 2))
     x[5, 0] = np.nan
-    V.transform(x, ["a", "b"])
+    with pytest.raises(ValueError, match="NaN"):
+        V.transform(x, ["a", "b"])
     x[:, 1] = np.nan
     with pytest.raises(ValueError, match="all-NaN"):
         V.transform(x, ["a", "b"])
+
+
+def test_engine_transform_would_propagate_a_single_nan():
+    # documents why training NaN is rejected: one NaN contaminates the basis centring
+    x = np.random.default_rng(0).normal(size=(50, 2)); x[5, 0] = np.nan
+    tr = M.Transform(x, ["a", "b"])
+    assert np.isnan(tr.basis(np.zeros((1, 2)))).any()
 
 
 def test_transform_rejects_dimension_mismatch():
@@ -94,6 +102,24 @@ def test_check_groups_rejections():
         rules.check_groups(np.array([0.0, 1.0, 0.0, 1.0]), 4, fit)
 
 
+@pytest.mark.parametrize("fit,msg", [(np.array([0, 4]), "0..3"), (np.array([-1, 0]), "0..3"),
+                                     (np.array([0.0, 1.0]), "integer"), (np.array([[0, 1]]), "1-D")])
+def test_check_groups_validates_fit_origins(fit, msg):
+    with pytest.raises(ValueError, match=msg):
+        rules.check_groups(np.array([0, 1, 0, 1]), 4, fit)
+
+
+@pytest.mark.parametrize("kw,msg", [(dict(n_origins=0), "n_origins"), (dict(n_origins=2.5), "n_origins"),
+                                    (dict(min_n=0), "min_n"), (dict(min_n=True), "min_n"),
+                                    (dict(min_share=0.0), "min_share"), (dict(min_share=1.2), "min_share"),
+                                    (dict(min_share=np.nan), "min_share"), (dict(large_gap=0.0), "large_gap"),
+                                    (dict(large_gap=np.inf), "large_gap")])
+def test_gap_closing_groups_validates_parameters(kw, msg):
+    args = dict(origin=[0, 1], closes=[1, 0], scaled_gap=[2.0, 2.0], n_origins=2)
+    with pytest.raises(ValueError, match=msg):
+        rules.gap_closing_groups(**{**args, **kw})
+
+
 def test_fixed_group_rejects_fitting_rows_in_group_minus_one(world):
     D, z, _ = world
     idx = np.flatnonzero(D.win == 0)
@@ -155,7 +181,8 @@ def _row(**kw):
 
 
 @pytest.mark.parametrize("change,msg", [(dict(cos=np.nan), "non-finite"), (dict(delta_val=np.inf), "non-finite"),
-                                        (dict(map_origins=[]), "non-empty"), (dict(K=1), "K must"),
+                                        (dict(map_origins=[]), "exactly K"), (dict(eff_rows=[1, 2, 3]), "exactly K"),
+                                        (dict(map_origins=[100, np.nan]), "exactly K"), (dict(K=1), "K must"),
                                         (dict(n_converged=9), "n_converged")])
 def test_admissible_rejects_invalid_metrics(change, msg):
     with pytest.raises(ValueError, match=msg):

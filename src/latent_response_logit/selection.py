@@ -74,8 +74,8 @@ def check_candidate(row):
         raise ValueError(f"non-finite metrics: {bad}")
     for k in _LISTS:
         v = np.asarray(row[k], float)
-        if v.ndim != 1 or len(v) == 0 or not np.isfinite(v).all():
-            raise ValueError(f"{k} must be a non-empty list of finite per-class values")
+        if v.ndim != 1 or len(v) != row["K"] or not np.isfinite(v).all():
+            raise ValueError(f"{k} must hold exactly K={row['K']} finite per-class values, got {len(np.atleast_1d(v))}")
 
 
 def admissible(row):

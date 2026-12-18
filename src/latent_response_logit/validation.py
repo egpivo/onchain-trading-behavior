@@ -4,10 +4,11 @@ The engine (engine.py) is frozen and is not edited. These constructors check inp
 build the engine objects unchanged, so valid inputs give identical results. Invalid inputs
 raise ValueError; nothing is imputed or reassigned.
 
-Missing values: the engine's training constants use NaN-aware quantiles, so isolated NaN cells
-are accepted in the training matrix of `transform`. A feature that is entirely NaN, and any
-infinite value, is rejected. Matrices passed to `basis`, `zlin` or `design` must be finite;
-missing states are not supported there and must be removed by the caller.
+Missing values are not supported anywhere: every matrix (the training matrix of `transform`,
+state matrices for `basis` / `zlin`, and the design matrices) must be finite. Although the
+engine's clip and quantile constants are NaN-aware, the basis centring and scaling use plain
+mean / std, so a single NaN would propagate into every basis column. Rows with missing states
+must be removed by the caller; nothing is imputed.
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ import numpy as np
 from . import engine as M
 
 
-def _matrix(x, name, ncol=None, allow_nan=False):
+def _matrix(x, name, ncol=None):
     x = np.asarray(x, float)
     if x.ndim != 2:
         raise ValueError(f"{name} must be 2-D, got shape {x.shape}")
@@ -26,20 +27,22 @@ def _matrix(x, name, ncol=None, allow_nan=False):
         raise ValueError(f"{name} has {x.shape[1]} columns, expected {ncol}")
     if np.isinf(x).any():
         raise ValueError(f"{name} contains infinite values")
-    if not allow_nan and np.isnan(x).any():
+    if np.isnan(x).any():
         raise ValueError(f"{name} contains NaN; missing values are not supported here")
     return x
 
 
 def transform(S_train, names, **kw):
-    """engine.Transform after checking shape, finiteness and that no feature is all-NaN."""
+    """engine.Transform after checking shape and that every training value is finite."""
     names = list(names)
     if not names or len(set(names)) != len(names):
         raise ValueError("names must be non-empty and unique")
-    x = _matrix(S_train, "S_train", ncol=len(names), allow_nan=True)
-    allnan = np.isnan(x).all(0)
-    if allnan.any():
-        raise ValueError(f"all-NaN features: {[n for n, a in zip(names, allnan) if a]}")
+    x = np.asarray(S_train, float)
+    if x.ndim == 2 and x.shape[1] == len(names):
+        allnan = np.isnan(x).all(0) if len(x) else np.zeros(len(names), bool)
+        if allnan.any():
+            raise ValueError(f"all-NaN features: {[n for n, a in zip(names, allnan) if a]}")
+    x = _matrix(x, "S_train", ncol=len(names))
     return M.Transform(x, names, **kw)
 
 
