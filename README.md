@@ -33,5 +33,7 @@ uv run pytest
 ```
 
 ## Data
-The analysis panels are distributed separately (HuggingFace dataset, link to be added). This repository
+The analysis data and results are distributed separately as a Hugging Face dataset:
+[`egpivo/onchain-trading-behavior-data`](https://huggingface.co/datasets/egpivo/onchain-trading-behavior-data)
+(CC BY-NC-SA 4.0; contains features derived from Binance market data). This repository
 contains no data.
