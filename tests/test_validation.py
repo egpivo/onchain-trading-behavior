@@ -63,13 +63,16 @@ def _design_args(n=6):
 
 def test_design_valid_and_invalid():
     assert V.design(**_design_args()).n_o == 3
+    assert V.design(**{**_design_args(), "C": 2}).C == 2
+    assert V.design(**{**_design_args(), "C": np.int64(2)}).C == 2
     for change, msg in [(dict(y=np.array([0, 1, 2, 0, 0, 0])), "y must lie"),
                         (dict(o=np.array([0, -1, 0, 0, 0, 0])), "non-negative"),
                         (dict(o=np.zeros(5, int)), "shape"),
                         (dict(o=np.zeros(6)), "integer"),
                         (dict(Z=np.zeros((5, 2))), "rows"),
                         (dict(Xb=np.full((6, 2), np.nan)), "NaN"),
-                        (dict(C=1), "C must")]:
+                        (dict(C=1), "C must"), (dict(C=2.5), "C must"), (dict(C=True), "C must"),
+                        (dict(C=np.nan), "C must"), (dict(C="2"), "C must")]:
         with pytest.raises(ValueError, match=msg):
             V.design(**{**_design_args(), **change})
 

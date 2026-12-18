@@ -53,9 +53,10 @@ def state_matrix(tr, S):
 
 def design(y, o, Xb, Xp, Z, win, cap, C):
     """engine.Design after checking lengths, labels, origin indices and finiteness."""
+    if isinstance(C, (bool, np.bool_)) or not isinstance(C, (int, np.integer, float, np.floating)) \
+            or not np.isfinite(C) or int(C) != C or C < 2:
+        raise ValueError(f"C must be an integer >= 2, got {C!r}")
     C = int(C)
-    if C < 2:
-        raise ValueError(f"C must be >= 2, got {C}")
     y, o = np.asarray(y), np.asarray(o)
     if y.ndim != 1 or o.ndim != 1:
         raise ValueError("y and o must be 1-D")
