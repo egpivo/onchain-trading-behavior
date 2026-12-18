@@ -156,6 +156,6 @@ Python 3.12; NumPy and SciPy, with pytest in the development group.
 
 Analysis data and results are distributed separately through Hugging Face:
 
-[`egpivo/onchain-trading-behavior-data`](https://huggingface.co/datasets/egpivo/onchain-trading-behavior-data)
+[`egpivo/onchain-trading-behavior-data`](https://huggingface.co/datasets/onchain-trading-research/onchain-trading-behavior-data)
 
 CC BY-NC-SA 4.0; contains features derived from Binance market data. This repository contains no data.
