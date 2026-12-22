@@ -142,6 +142,7 @@ This is a plug-in predictive distribution, not a posterior predictive distributi
 | `rules` | Gap-closing observable grouping baseline |
 | `scoring` | Paired log-score gain, swap-weighted and equal-operator |
 | `validation` | Input validation for `Transform` and `Design`; invalid inputs raise `ValueError`, with no imputation |
+| `states` | Frozen V1 market states, state cells and the C2 support / CMI test; see [docs/STATE_CELLS.md](docs/STATE_CELLS.md) |
 
 ## Environment
 
@@ -156,6 +157,6 @@ Python 3.12; NumPy and SciPy, with pytest in the development group.
 
 Analysis data and results are distributed separately through Hugging Face:
 
-[`egpivo/onchain-trading-behavior-data`](https://huggingface.co/datasets/onchain-trading-research/onchain-trading-behavior-data)
+[`onchain-trading-research/onchain-trading-behavior-data`](https://huggingface.co/datasets/onchain-trading-research/onchain-trading-behavior-data)
 
-CC BY-NC-SA 4.0; contains features derived from Binance market data. This repository contains no data.
+CC BY-NC-SA 4.0; contains features derived from Binance market data. This repository contains no data. The frame columns and state labels are defined in [docs/STATE_CELLS.md](docs/STATE_CELLS.md); `scripts/check_frame_labels.py` recomputes the stored labels from a frame (needs `pyarrow`).
