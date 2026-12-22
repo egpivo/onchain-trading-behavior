@@ -79,7 +79,9 @@ The gap, momentum and volatility cut-offs, and the rule for the trade-size and p
 
 Implemented by `states.c2`.
 
-**Sample:** test-window (`win == 2`), non-solver rows with a valid action and a complete S_c cell.
+**Sample:** test-window (`win == 2`), non-solver rows with a valid action and a complete S_c cell. Rows with an invalid action (size ≤ 0 or missing; priority fee missing or not a typed transaction) are removed before support is computed, so they never count toward eligibility. Every valid row has an action code ≥ 0, as in the historical runs; `states.c2` rejects input that breaks this.
+
+The drop-top-5 sample removes the five origins with the most supported rows, then recomputes eligibility, support and estimability from scratch.
 
 **Support:**
 - An origin is eligible with ≥ 30 rows.
@@ -102,7 +104,7 @@ Implemented by `states.c2`.
 | Hashes recorded at run time | Each pool's `results/scores/test_period/results/P?/wres_results.json`, under `code_sha256`. The record covers every file in the run folder, so `frame.py` is listed for all five pools |
 | Historical source files, recovered later | `preflight.py` `4929f91edcc40f02a8e1181300a3bd018b648f33af59149e7e16651ead35edb5`; `frame.py` `9c3618ee828ac77229c34addaf0f3e769d223bf1d2e4cffe4c412cb81fb6c6fe`; `run.py` `8294fdb58b5836d81f2e4c0f524ce36d9ba269bd0aad8feae12a4a77e595d652`. Each matches the run-time hash in full |
 | P1–P4 frame builder | `frame_pool.py` `2830426142a17403cddcad6adc8f15832dff2cef3c3e64806fe87f17abcb0f08`, which calls `frame.py`'s state functions. **This hash was not recorded by the original runs.** A later rebuild of the P1–P4 frames with this file reproduced all four byte for byte; each frame's SHA-256 is in its `FRAME_LOG.json` |
-| This implementation (`states.py`) | A port of those functions with no change to any definition. Checked against the historical functions on synthetic inputs (56 of 56 checks bit-identical; `scripts/parity_historical.py`, which needs the historical files). `tests/fixtures/states_golden.json` holds the historical outputs (levels, returns, scaled and coarse states, support, the CMI test and a full C2 run on a small frame), which `tests/test_states.py` requires the port to reproduce exactly |
+| This implementation (`states.py`) | A port of those functions with no change to any definition. Checked against the historical functions on synthetic inputs (61 of 61 checks bit-identical; `scripts/parity_historical.py`, which needs the historical files). `tests/fixtures/states_golden.json` holds the historical outputs (levels, returns, scaled and coarse states, support, the CMI test and a full C2 run on a small frame, and a C2 run on a boundary frame with invalid actions, origins at 29 / 30 rows, blocks of 4 / 5 rows, cells with 9 / 10 origins and a drop-top-5 sample that is not estimable), which `tests/test_states.py` requires the port to reproduce exactly |
 
 The historical files are kept in the authors' archive and are not part of this repository.
 

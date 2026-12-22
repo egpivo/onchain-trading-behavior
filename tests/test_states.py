@@ -287,3 +287,41 @@ def test_estimable_needs_half_of_eligible_rows_supported():
     assert not S.estimable(sup, 100)["estimable"]                                       # 0.45 < 0.50
     sup["supported"] = np.r_[np.ones(50, bool), np.zeros(50, bool)]
     assert S.estimable(sup, 100)["estimable"]
+
+
+# ---------------------------------------------------------------- C2 boundaries and invalid actions (historical outputs)
+def test_c2_boundaries_match_historical_outputs():
+    F = GOLD["boundary_frame"]; w = GOLD["boundary_out"]
+    win, solver = np.array(F["win"]), np.array(F["solver"], bool); usd = _arr(F["usd"]); ok = np.isfinite(usd) & (usd > 0)
+    edges = S.train_edges(usd, (win == 0) & ~solver & ok)
+    np.testing.assert_array_equal(edges, _arr(w["edges"]))
+    out = S.c2("SIZE", S.right_inclusive(usd, edges, ok), ok, win, solver, F["s0_gap"], F["s0_mom"], F["s0_vol"],
+               np.array(F["origin"], object), np.array(F["ts"]))
+    assert (out["status"]["status"], list(out["status"]["failed"])) == (w["status"], w["failed"]) == ("INCONCLUSIVE", ["support"])
+    for smp in ("primary", "drop_top5"):
+        for k in ("supported_share_of_eligible", "comparable_origins", "estimable", "tokens"):
+            assert out[smp][k] == w[smp][k], (smp, k)
+    assert out["primary"]["comparable_origins"] == 54 and not out["drop_top5"]["estimable"]   # top-5 removal: 49 < 50
+    for k, v in w["cmi"].items():
+        _eq(out["primary"]["cmi"][k], v, k)
+
+
+def test_c2_rejects_valid_rows_without_an_action_code():
+    n = 4; z = np.zeros(n, int)
+    with pytest.raises(ValueError):
+        S.c2("SIZE", np.array([0, 1, -1, 2]), np.ones(n, bool), z + 2, z.astype(bool), z + 2, z + 1, z, np.array(list("abcd"), object), z)
+
+
+def test_invalid_actions_do_not_count_toward_eligibility():
+    n = 30; z = np.zeros(n, int); a = np.r_[np.zeros(29, int), -1]; valid = a >= 0
+    out = S.c2("SIZE", a, valid, z + 2, z.astype(bool), z + 2, z + 1, z, np.array(["o"] * n, object), z + 1_767_225_600)
+    assert out["primary"]["tokens"] == 29
+
+
+def test_support_thresholds_at_the_boundary():
+    # 10 origins with 30 rows in cells 0-2; cell 3: origins 0-9 with 5-row blocks (shared); cell 4: origins 0-8 (9 < 10);
+    # cell 5: origin 0 with a 4-row block only
+    o = np.r_[np.repeat(np.arange(10), 30), np.repeat(np.arange(10), 5), np.repeat(np.arange(9), 5), np.zeros(4, int)]
+    s = np.r_[np.tile(np.repeat([0, 1, 2], 10), 10), np.full(50, 3), np.full(45, 4), np.full(4, 5)]
+    sup = S.support(o, s); cells = {c: sup["supported"][s == c] for c in range(6)}
+    assert sup["shared_cells"] == 4 and cells[3].all() and not cells[4].any() and not cells[5].any()

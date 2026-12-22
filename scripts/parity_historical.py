@@ -162,6 +162,42 @@ to = pd.factorize(T.origin.to_numpy(object))[0][tok]; tsc = tsc[tok]
 hs = PF.support(to, tsc); gold["support_out"] = {k: jl(hs[k]) for k in ("eligible", "supported", "shared_cells", "observed_cells", "eligible_origins", "comparable")}
 mon = pd.to_datetime(T.ts[tok], unit="s").dt.strftime("%Y-%m").factorize()[0]
 gold["cmi_test_out"] = {k: jl(v) for k, v in PF.cmi_test(tsc, to, {"DIR": T.dir.to_numpy()[tok]}, tsc * 3 + mon, 19, 11)["DIR"].items()}
+# boundary frame (SIZE action): origins at 29 / 30 rows, one origin with 30 rows but an invalid action,
+# blocks of 4 / 5 rows, cells with 9 / 10 origins, and exactly 54 comparable origins, so that removing
+# the top 5 leaves 49 and the drop-top-5 sample is not estimable
+r2 = np.random.default_rng(29); rows = []
+def add(o, cell, k, usd=None):
+    for _ in range(k):
+        rows.append((f"b{o}", cell, r2.lognormal(8, 1.5) if usd is None else usd))
+for o in range(54):
+    for cell in (212, 311, 301): add(o, cell, 10)
+for o in range(5): add(o, 212, 20)                      # top-5 origins
+add(54, 212, 10); add(54, 311, 10); add(54, 301, 9)       # 29 rows: not eligible
+add(55, 212, 10); add(55, 311, 10); add(55, 301, 9); add(55, 301, 1, np.nan)   # 30 rows, 29 valid
+for o in range(10): add(o, 202, 5)                        # cell 202: 10 origins with a 5-row block -> shared
+for o in range(10, 19): add(o, 201, 5)                    # cell 201: 9 origins -> not shared
+add(19, 202, 4)                                           # a 4-row block: not a block
+add(20, 312, 4); add(20, 311, 1, 0.0)                     # usd 0: invalid
+mb = len(rows); cell = np.array([c for _, c, _ in rows])
+B = pd.DataFrame({"origin": np.array([o for o, _, _ in rows], object), "win": 2, "solver": False,
+                  "s0_gap": cell // 100, "s0_mom": cell // 10 % 10, "s0_vol": cell % 10,
+                  "ts": 1_767_225_600 + r2.integers(0, 86400 * 90, mb), "usd": [u for _, _, u in rows], "dir": 0})
+tr = B.sample(400, random_state=4).assign(win=0, usd=lambda d: r2.lognormal(8, 1.5, len(d)))
+B = pd.concat([B, tr], ignore_index=True).sample(frac=1, random_state=5).reset_index(drop=True)
+eb = RUN.train_edges(B, "SIZE"); bc = RUN.c2(B, "SIZE", eb)
+ub = B.usd.to_numpy(float); okb = np.isfinite(ub) & (ub > 0)
+nb2 = S.c2("SIZE", S.right_inclusive(ub, S.train_edges(ub, (B.win.to_numpy() == 0) & ~B.solver.to_numpy(bool) & okb), okb), okb,
+           B.win, B.solver, B.s0_gap, B.s0_mom, B.s0_vol, B.origin.to_numpy(object), B.ts)
+same("boundary.edges", S.train_edges(ub, (B.win.to_numpy() == 0) & okb), eb)
+same("boundary.status", [nb2["status"]["status"], *nb2["status"]["failed"]], [bc["status"]["status"], *bc["status"]["failed"]])
+for smp in ("primary", "drop_top5"):
+    same(f"boundary.{smp}", [nb2[smp][k] for k in ("supported_share_of_eligible", "comparable_origins", "estimable", "tokens")],
+         [bc[smp][k] for k in ("supported_share_of_eligible", "comparable_origins", "estimable", "tokens")])
+same("boundary.design", [bc["primary"]["estimable"], bc["drop_top5"]["estimable"], bc["primary"]["comparable_origins"]], [True, False, 54])
+gold["boundary_frame"] = {c: jl(B[c].to_numpy()) if c == "usd" else B[c].tolist() for c in B.columns}
+gold["boundary_out"] = {"edges": jl(eb), "status": bc["status"]["status"], "failed": list(bc["status"]["failed"]),
+                        **{smp: {k: jl(bc[smp][k]) for k in ("supported_share_of_eligible", "comparable_origins", "estimable", "tokens")}
+                           for smp in ("primary", "drop_top5")}, "cmi": {k: jl(v) for k, v in bc["primary"]["cmi"].items()}}
 gold["seed_for"] = {str(d): RU.seed_for("DIR", "c2", d) for d in (0, 5)}
 out = Path(__file__).parents[1] / "tests/fixtures/states_golden.json"; out.parent.mkdir(exist_ok=True)
 out.write_text(json.dumps(gold, separators=(",", ":")))

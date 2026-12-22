@@ -284,9 +284,15 @@ def _top_counts(x, k):
 def c2(action, a, valid, win, solver, s0_gap, s0_mom, s0_vol, origin, ts, n_perm=V1["n_perm"], seed=None):
     """C2 on the test window (win == 2): non-solver rows with a valid action and a complete S_c cell;
     strata = cell x UTC month; primary sample and with the top-5 supported origins removed.
-    `a`: action codes (DIR: 1 buys ETH, 0 sells). Returns per-sample support, estimability, CMI and the status."""
-    a = np.asarray(a, np.int64); sc_all, ok = cell_code(s0_gap, s0_mom, s0_vol)
-    m = (np.asarray(win) == 2) & np.asarray(valid, bool) & ~np.asarray(solver, bool) & ok
+    `a`: action codes (DIR: 1 buys ETH, 0 sells; SIZE / BID: `right_inclusive(x, edges, valid)`).
+    `valid`: rows with a valid action; every valid row must have a code >= 0, as in the historical
+    runs. Invalid rows are dropped before support, so they never count toward eligibility.
+    Returns per-sample support, estimability, CMI and the status."""
+    a = np.asarray(a, np.int64); valid = np.broadcast_to(np.asarray(valid, bool), a.shape)
+    if (valid & (a < 0)).any():   # historical action codes: valid implies a code >= 0
+        raise ValueError("valid rows must have an action code >= 0")
+    sc_all, ok = cell_code(s0_gap, s0_mom, s0_vol)
+    m = (np.asarray(win) == 2) & valid & ~np.asarray(solver, bool) & ok
     sc = sc_all[m]; o = factorize(np.asarray(origin, object)[m]); aa0 = a[m]
     month = np.asarray(ts, np.int64)[m].astype("datetime64[s]").astype("datetime64[M]"); mon = factorize(month)
     out = {}
