@@ -1,7 +1,8 @@
 """Frozen V1 state definitions: boundaries, momentum, scaling, missing prices, cells, support, C2.
 
 tests/fixtures/states_golden.json holds outputs of the historical V1 functions
-(scripts/parity_historical.py); the port must reproduce them exactly.
+(scripts/parity_historical.py); the port must reproduce them: integer labels, codes and counts
+exactly, floats to 1e-12 relative, because np.log / np.exp may differ in the last bit across CPUs.
 """
 import json
 from pathlib import Path
@@ -61,7 +62,7 @@ def test_cex_returns_match_historical_outputs():
     for quote in ("USDC", "USDT"):
         got = S.cex_returns(ref, tau, quote)
         for k, v in GOLD[f"cex_{quote}"].items():
-            np.testing.assert_array_equal(got[k], _arr(v), err_msg=f"{quote}.{k}")
+            _eq(got[k], v, f"{quote}.{k}")
 
 
 def test_asof_is_strictly_before_and_respects_staleness():
@@ -186,9 +187,13 @@ def test_seed_for_is_deterministic():
 
 # ---------------------------------------------------------------- historical outputs (fixture)
 def _eq(got, want, msg):
-    np.testing.assert_array_equal(np.asarray(got, float) if np.asarray(got).dtype.kind == "f" else np.asarray(got),
-                                  _arr(want) if isinstance(want, list) and any(isinstance(w, float) or w is None for w in want)
-                                  else (np.nan if want is None else want), err_msg=msg)
+    """Integers and booleans exactly; floats to 1e-12 relative (np.log / np.exp may differ in the last bit across CPUs)."""
+    g = np.asarray(got)
+    w = _arr(want) if isinstance(want, list) and any(isinstance(x, float) or x is None for x in want) else (np.nan if want is None else want)
+    if g.dtype.kind == "f" or np.asarray(w).dtype.kind == "f":
+        np.testing.assert_allclose(np.asarray(g, float), np.asarray(w, float), rtol=1e-12, atol=1e-12, equal_nan=True, err_msg=msg)
+    else:
+        np.testing.assert_array_equal(g, w, err_msg=msg)
 
 
 def _gold_reference():
@@ -294,7 +299,7 @@ def test_c2_boundaries_match_historical_outputs():
     F = GOLD["boundary_frame"]; w = GOLD["boundary_out"]
     win, solver = np.array(F["win"]), np.array(F["solver"], bool); usd = _arr(F["usd"]); ok = np.isfinite(usd) & (usd > 0)
     edges = S.train_edges(usd, (win == 0) & ~solver & ok)
-    np.testing.assert_array_equal(edges, _arr(w["edges"]))
+    _eq(edges, w["edges"], "edges")
     out = S.c2("SIZE", S.right_inclusive(usd, edges, ok), ok, win, solver, F["s0_gap"], F["s0_mom"], F["s0_vol"],
                np.array(F["origin"], object), np.array(F["ts"]))
     assert (out["status"]["status"], list(out["status"]["failed"])) == (w["status"], w["failed"]) == ("INCONCLUSIVE", ["support"])
