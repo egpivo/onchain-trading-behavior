@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "latent-response-logit"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/egpivo/onchain-trading-behavior"
+authors:
+  - given-names: Wen-Ting
+    family-names: Wang
+  - given-names: Shen-Ning
+    family-names: Tung
+preferred-citation:
+  type: article
+  title: "State-Conditional Trading Behavior Across Onchain Execution Identities"
+  authors:
+    - given-names: Wen-Ting
+      family-names: Wang
+    - given-names: Shen-Ning
+      family-names: Tung
