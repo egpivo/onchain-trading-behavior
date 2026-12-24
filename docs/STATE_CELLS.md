@@ -1,6 +1,6 @@
 # V1 market states and state cells
 
-This document defines the state variables and the coarse state cells in the V1 frames, and the conditional-information test (C2) that uses the cells. The implementation is `src/latent_response_logit/states.py`. The frozen values are kept in one place, `states.V1`, which is read-only. The released data are the frames `data/processed/P?_frame.parquet` in the Hugging Face dataset `onchain-trading-research/onchain-trading-behavior-data`.
+This document defines the state variables and the coarse state cells in the V1 frames, and the conditional-information test (C2) that uses the cells. The implementation is `src/latent_response_logit/states.py`. The frozen values are kept in one place, `states.V1`, which is read-only. The analysis frames are not distributed; the Hugging Face dataset `onchain-trading-research/onchain-trading-behavior-data` contains the fitted models and stored results computed from them, and its `manifest/data_dictionary.md` lists the frame columns.
 
 ## Pools
 
@@ -117,7 +117,7 @@ The historical files are kept in the authors' archive and are not part of this r
 
 ### Reproducing the stored labels
 
-`scripts/check_frame_labels.py` recomputes the labels from the frame's own columns. Results on the released frames (dataset revision `5c6e9b4c`):
+`scripts/check_frame_labels.py` recomputes the labels from the frame's own columns. The frames are not distributed. Results on the original frames (dataset revision `5c6e9b4c`, kept in the authors' archive):
 
 | Frame | Rows | `s0_vol` from rv300 | `s0_mom` from RS, RM, rv300 | `s0_gap` from gap_bp |
 |---|---|---|---|---|

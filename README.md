@@ -149,8 +149,8 @@ Outside the package:
 | Path | Contents |
 |---|---|
 | `retrieval/` | Scripts that download the raw inputs from their providers: Binance 1 s klines, and Ethereum pool events, headers and swap transactions over your own JSON-RPC endpoint |
-| `historical/` | Reference copies of the scripts that built the released frames and results, with their lineage ([historical/README.md](historical/README.md)) |
-| `scripts/` | `manuscript_values.py` (manuscript values from the released results), `check_frame_labels.py` (state labels from a frame), `parity_historical.py` |
+| `historical/` | Reference copies of the scripts that built the original frames and the released results, with their lineage ([historical/README.md](historical/README.md)) |
+| `scripts/` | `manuscript_values.py` (manuscript values from the released results), `check_frame_labels.py` (state labels from a frame you build), `parity_historical.py` |
 | `docs/` | [REPRODUCTION.md](docs/REPRODUCTION.md) (both reproduction paths, table and figure map, known gaps), [STATE_CELLS.md](docs/STATE_CELLS.md) |
 
 ## Environment
@@ -164,14 +164,16 @@ Python 3.12; NumPy and SciPy, with pytest in the development group.
 
 ## Data
 
-Processed analysis frames, fitted models and result files are distributed through Hugging Face:
+Fitted models, stored analysis outputs and frame build logs are distributed through Hugging Face:
 [`onchain-trading-research/onchain-trading-behavior-data`](https://huggingface.co/datasets/onchain-trading-research/onchain-trading-behavior-data)
-(CC BY-NC-SA 4.0; contains features derived from Binance market data). This repository contains no data, and raw
-third-party data are not redistributed anywhere: `retrieval/` downloads them from the providers, under their terms.
+(CC BY-NC-SA 4.0; the models and results were computed with features derived from Binance market data). Raw
+Ethereum and Binance data and the transaction-level analysis frames are not distributed. This repository contains no
+data; `retrieval/` downloads the raw data from the providers, under their terms.
 
 [docs/REPRODUCTION.md](docs/REPRODUCTION.md) describes two paths: from the released artifacts to the manuscript's
 tables and figures, and from the providers' raw data to the frames, with the steps that cannot currently be reproduced
-end to end. The release includes a verification script that checks 38 manuscript numerical anchors against the stored
+end to end. Full independent reproduction from the public artifacts alone is not possible, because the frames are
+not distributed. The release includes a verification script that checks 38 manuscript numerical anchors against the stored
 analysis outputs (`scripts/manuscript_values.py`). The frame columns and state labels are defined in [docs/STATE_CELLS.md](docs/STATE_CELLS.md).
 
 ## Licence

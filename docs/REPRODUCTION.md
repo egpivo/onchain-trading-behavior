@@ -1,15 +1,19 @@
 # Reproducing the results
 
-There are two paths. **Path A** starts from the released frames, fitted models and result files and
+There are two paths. **Path A** starts from the released fitted models and stored analysis outputs and
 checks the manuscript's tables and figures against them. **Path B** starts from the original data
 providers and leads towards the analysis frames. Nothing on either path was rerun at full scale for this
 release.
 
-Three different things are distinguished below:
+The data release is deliberately narrow. It contains fitted models, stored analysis outputs, frame build
+logs, checksums and documentation. It does not contain raw Ethereum or Binance data or the transaction-level
+analysis frames. This release therefore does not allow full independent reproduction from public artifacts
+alone. Four levels are distinguished below:
 
-- **Stored-value verification**: the value printed in the manuscript is read from a released result file. This shows that the paper reports the stored results; it does not recompute them.
-- **Recomputation**: the value is computed again from released frames and fitted models, or from raw data.
-- **Generator unavailable**: the stored output is released, but the script that produced it was not preserved.
+- **Verification of stored results**: the value printed in the manuscript is read from a released result file. This shows that the paper reports the stored results; it does not recompute them.
+- **Use of released models and aggregate outputs**: inspecting the fitted models (coefficients, transforms, per-address summaries) and the stored aggregates. Predictions and gains cannot be recomputed from these alone, because they need the frames.
+- **Analyses requiring independently retrieved data**: anything computed from frames, which you must build yourself from raw data retrieved under the providers' terms (Path B).
+- **Known limits of historical frame construction**: steps from raw data to the original frames that cannot currently be reproduced end to end (*Path B gaps*). Separately, for some stored outputs the generating script was not preserved (*generator unavailable*).
 
 What the release contains:
 
@@ -18,14 +22,14 @@ What the release contains:
 | Executable public scripts | `src/latent_response_logit/` (frozen engine, selection, rules, scoring, states), `retrieval/`, `scripts/` | Yes; tested |
 | Recovered historical scripts, for reference | `historical/` (frame builders, evaluation run, table and figure inputs) | No: they read the authors' storage layout |
 | Missing historical scripts | Generators of Table 3, Table 13, Figures 4–5 and the October–November extension | Not available |
-| Released numerical outputs | Hugging Face dataset: frames, fitted models, result files | n/a |
+| Released numerical outputs | Hugging Face dataset: fitted models, stored result files, frame build logs (no frames) | n/a |
 | Steps not reproducible end to end | Raw data → frames (*Path B gaps*) | No |
 
 | What | Status |
 |---|---|
 | Tables 2–14 and Figures 1, 3, 4, 5 | The release includes a verification script that checks 38 manuscript numerical anchors against the stored analysis outputs (`scripts/manuscript_values.py`). Other cells were not checked by script; the map below names the released file for each item |
-| State labels of the released frames | Recomputable from the frames' own columns (`scripts/check_frame_labels.py`; results in `docs/STATE_CELLS.md`) |
-| Predictions and gains from the released frames and fitted models | Recomputable in principle with the frozen engine; no driver script is provided and this was not rerun |
+| State labels of the analysis frames | Checked by the authors on the original frames (`scripts/check_frame_labels.py`; results in `docs/STATE_CELLS.md`). The frames are not distributed; the script runs on frames you build yourself |
+| Predictions and gains | Need the frames, which are not distributed. With frames you build yourself and the released fitted models, recomputable in principle with the frozen engine; no driver script is provided and this was not rerun |
 | Raw Binance klines | Retrievable from the provider (`retrieval/binance_klines.py`, no credentials) |
 | Raw Ethereum events, headers and swap transactions | Retrievable with your own JSON-RPC endpoint (`retrieval/ethereum_rpc.py`); new code, tested on synthetic responses only |
 | Analysis frames from raw data | Not independently reproducible end to end at present (*Path B gaps*) |
@@ -41,28 +45,18 @@ uv run pytest
 
 Recorded run times of the original evaluation runs, per pool, on a 20-core machine: P0 13 min, P1 37 min,
 P2 86 min, P3 under 1 min, P4 3 min; each frame build took 1–3 minutes after its inputs were assembled.
-The frames are 0.1–2.0 GB each (about 4.5 GB in total).
+The original frames were 0.1–2.0 GB each (about 4.5 GB in total); they are not distributed.
 
 ## Path A — from the released artifacts
 
 All commands run from the root of this repository; `HF_DIR` is any directory outside it.
 
-1. Download the dataset (CC BY-NC-SA 4.0) and verify it.
-
-   Full dataset:
+1. Download the dataset (CC BY-NC-SA 4.0, about 40 MB) and verify it:
 
    ```bash
    uv run --with huggingface_hub hf download onchain-trading-research/onchain-trading-behavior-data \
        --repo-type dataset --local-dir HF_DIR
    (cd HF_DIR && shasum -a 256 -c manifest/SHA256SUMS)          # or sha256sum -c on Linux
-   ```
-
-   Results only (small; enough for step 2). `manifest/SHA256SUMS` also lists the files you did not download, so check only the lines for files you have:
-
-   ```bash
-   uv run --with huggingface_hub hf download onchain-trading-research/onchain-trading-behavior-data \
-       --repo-type dataset --include "results/scores/*" "manifest/*" --local-dir HF_DIR
-   (cd HF_DIR && grep '  results/scores/' manifest/SHA256SUMS | shasum -a 256 -c -)
    ```
 
 2. Stored-value verification of the manuscript:
@@ -73,9 +67,9 @@ All commands run from the root of this repository; `HF_DIR` is any directory out
 
    It checks 38 manuscript numerical anchors, drawn from every table and figure with data, against the stored analysis outputs at the printed precision. It does not check every cell and recomputes nothing.
 
-3. Check the stored state labels (full download): `uv run --group data python scripts/check_frame_labels.py HF_DIR/data/processed/P?_frame.parquet`.
+3. State labels: `scripts/check_frame_labels.py FRAME.parquet` recomputes them from a frame's own columns. The frames are not distributed, so this applies to frames you build yourself (Path B); the authors' results on the original frames are in `docs/STATE_CELLS.md`.
 
-4. Recomputation of predictions or gains from a frame and its fitted model uses `src/latent_response_logit` (the frozen V1 engine). No driver script is provided; the evaluation protocol that the original runs followed is `historical/scoring/run.py`.
+4. Recomputation of predictions or gains needs a frame (not distributed) and its fitted model, and uses `src/latent_response_logit` (the frozen V1 engine). No driver script is provided; the evaluation protocol that the original runs followed is `historical/scoring/run.py`.
 
 ### Table and figure map
 
@@ -144,9 +138,9 @@ Raw third-party data are not redistributed. Retrieve them yourself; their terms 
 
 ### Path B gaps
 
-- **Retrieval is new code.** The released frames were built from an internal data store assembled earlier
+- **Retrieval is new code.** The original frames were built from an internal data store assembled earlier
   with other tools, not with `retrieval/ethereum_rpc.py`. That script has not been run at scale and its
-  output has not been compared with the released frames.
+  output has not been compared with the original frames.
 - **No adapter from retrieval output to `parents.parquet`** (step 3).
 - **The historical builders do not run as they stand.** They import each other under their original
   package paths and read the authors' storage layout (`historical/README.md`).
