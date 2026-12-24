@@ -144,6 +144,15 @@ This is a plug-in predictive distribution, not a posterior predictive distributi
 | `validation` | Input validation for `Transform` and `Design`; invalid inputs raise `ValueError`, with no imputation |
 | `states` | Frozen V1 market states, state cells and the C2 support / CMI test; see [docs/STATE_CELLS.md](docs/STATE_CELLS.md) |
 
+Outside the package:
+
+| Path | Contents |
+|---|---|
+| `retrieval/` | Scripts that download the raw inputs from their providers: Binance 1 s klines, and Ethereum pool events, headers and swap transactions over your own JSON-RPC endpoint |
+| `historical/` | Reference copies of the scripts that built the released frames and results, with their lineage ([historical/README.md](historical/README.md)) |
+| `scripts/` | `manuscript_values.py` (manuscript values from the released results), `check_frame_labels.py` (state labels from a frame), `parity_historical.py` |
+| `docs/` | [REPRODUCTION.md](docs/REPRODUCTION.md) (both reproduction paths, table and figure map, known gaps), [STATE_CELLS.md](docs/STATE_CELLS.md) |
+
 ## Environment
 
 ```bash
@@ -155,8 +164,16 @@ Python 3.12; NumPy and SciPy, with pytest in the development group.
 
 ## Data
 
-Analysis data and results are distributed separately through Hugging Face:
-
+Processed analysis frames, fitted models and result files are distributed through Hugging Face:
 [`onchain-trading-research/onchain-trading-behavior-data`](https://huggingface.co/datasets/onchain-trading-research/onchain-trading-behavior-data)
+(CC BY-NC-SA 4.0; contains features derived from Binance market data). This repository contains no data, and raw
+third-party data are not redistributed anywhere: `retrieval/` downloads them from the providers, under their terms.
 
-CC BY-NC-SA 4.0; contains features derived from Binance market data. This repository contains no data. The frame columns and state labels are defined in [docs/STATE_CELLS.md](docs/STATE_CELLS.md); `scripts/check_frame_labels.py` recomputes the stored labels from a frame (needs `pyarrow`).
+[docs/REPRODUCTION.md](docs/REPRODUCTION.md) describes two paths: from the released artifacts to the manuscript's
+tables and figures, and from the providers' raw data to the frames, with the steps that cannot currently be reproduced
+end to end. The release includes a verification script that checks 38 manuscript numerical anchors against the stored
+analysis outputs (`scripts/manuscript_values.py`). The frame columns and state labels are defined in [docs/STATE_CELLS.md](docs/STATE_CELLS.md).
+
+## Licence
+
+Code: MIT ([LICENSE](LICENSE)). Data on Hugging Face: CC BY-NC-SA 4.0.
