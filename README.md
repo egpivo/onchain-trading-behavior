@@ -176,6 +176,14 @@ end to end. Full independent reproduction from the public artifacts alone is not
 not distributed. The release includes a verification script that checks 38 manuscript numerical anchors against the stored
 analysis outputs (`scripts/manuscript_values.py`). The frame columns and state labels are defined in [docs/STATE_CELLS.md](docs/STATE_CELLS.md).
 
+## Citation
+
+Please cite the paper:
+
+> Wen-Ting Wang and Shen-Ning Tung. *State-Conditional Trading Behavior Across Onchain Execution Identities.*
+
+Citation metadata is in [CITATION.cff](CITATION.cff); contributors are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
 ## Licence
 
 Code: MIT ([LICENSE](LICENSE)). Data on Hugging Face: CC BY-NC-SA 4.0.

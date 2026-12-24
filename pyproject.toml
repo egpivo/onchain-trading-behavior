@@ -3,8 +3,25 @@ name = "latent-response-logit"
 version = "0.1.0"
 description = "Address-level latent-class logit: separates persistent propensity from heterogeneous state responses; penalized marginal ML, held-out paired log-score evaluation."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Wen-Ting Wang", email = "egpivo@gmail.com" },
+    { name = "Shen-Ning Tung", email = "tung@math.nthu.edu.tw" },
+]
+maintainers = [{ name = "Wen-Ting Wang", email = "egpivo@gmail.com" }]
+keywords = ["latent class", "logit", "market microstructure", "uniswap"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+]
 requires-python = ">=3.12,<3.14"
 dependencies = ["numpy>=2.0", "scipy>=1.13"]
+
+[project.urls]
+Repository = "https://github.com/egpivo/onchain-trading-behavior"
+Data = "https://huggingface.co/datasets/onchain-trading-research/onchain-trading-behavior-data"
 
 [dependency-groups]
 dev = ["pytest>=8"]
@@ -16,6 +33,10 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/latent_response_logit"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/latent_response_logit", "/tests", "/README.md", "/LICENSE", "/CITATION.cff", "/CONTRIBUTORS.md"]
+exclude = ["/tests/test_retrieval.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
