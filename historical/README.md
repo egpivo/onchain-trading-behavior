@@ -1,6 +1,6 @@
 # Historical scripts (reference copies)
 
-These are the scripts that built the released frames and computed the released results, copied from the authors' private development repository. They are here so that the construction can be read and checked. **They are reference copies, not a maintained pipeline:**
+These are the scripts that built the original analysis frames (not distributed) and computed the released results, copied from the authors' private development repository. They are here so that the construction can be read and checked. **They are reference copies, not a maintained pipeline:**
 
 - They import each other under their original package paths (`realdata.…`), which are not installed by this repository, and they read inputs from the authors' storage layout. They do not run from this repository as they stand.
 - The frozen estimation engine they call is `src/latent_response_logit/engine.py` (byte-identical, checked by `tests/test_engine_frozen.py`); the state definitions are ported in `src/latent_response_logit/states.py` (checked against these functions, `docs/STATE_CELLS.md`).
