@@ -11,9 +11,19 @@ Three different things are distinguished below:
 - **Recomputation**: the value is computed again from released frames and fitted models, or from raw data.
 - **Generator unavailable**: the stored output is released, but the script that produced it was not preserved.
 
+What the release contains:
+
+| Kind | Where | Runs as provided? |
+|---|---|---|
+| Executable public scripts | `src/latent_response_logit/` (frozen engine, selection, rules, scoring, states), `retrieval/`, `scripts/` | Yes; tested |
+| Recovered historical scripts, for reference | `historical/` (frame builders, evaluation run, table and figure inputs) | No: they read the authors' storage layout |
+| Missing historical scripts | Generators of Table 3, Table 13, Figures 4–5 and the October–November extension | Not available |
+| Released numerical outputs | Hugging Face dataset: frames, fitted models, result files | n/a |
+| Steps not reproducible end to end | Raw data → frames (*Path B gaps*) | No |
+
 | What | Status |
 |---|---|
-| Values in Tables 2–14 and Figures 1, 3, 4, 5 | Stored-value verification: the values are in the released result files (map below); anchor values checked by `scripts/manuscript_values.py` |
+| Tables 2–14 and Figures 1, 3, 4, 5 | The release includes a verification script that checks 38 manuscript numerical anchors against the stored analysis outputs (`scripts/manuscript_values.py`). Other cells were not checked by script; the map below names the released file for each item |
 | State labels of the released frames | Recomputable from the frames' own columns (`scripts/check_frame_labels.py`; results in `docs/STATE_CELLS.md`) |
 | Predictions and gains from the released frames and fitted models | Recomputable in principle with the frozen engine; no driver script is provided and this was not rerun |
 | Raw Binance klines | Retrievable from the provider (`retrieval/binance_klines.py`, no credentials) |
@@ -61,7 +71,7 @@ All commands run from the root of this repository; `HF_DIR` is any directory out
    uv run python scripts/manuscript_values.py HF_DIR
    ```
 
-   It reads anchor values of every table and figure with data and compares them, at the printed precision, with the values printed in the paper.
+   It checks 38 manuscript numerical anchors, drawn from every table and figure with data, against the stored analysis outputs at the printed precision. It does not check every cell and recomputes nothing.
 
 3. Check the stored state labels (full download): `uv run --group data python scripts/check_frame_labels.py HF_DIR/data/processed/P?_frame.parquet`.
 
@@ -91,7 +101,7 @@ Paths are relative to `HF_DIR/results/scores/`; scripts are in `historical/`.
 | Table 13 | `class_c/step3c_results.json` (`overall`, `strata`) | generator unavailable | Yes |
 | Table 14 | `wres_results.json` (`DIR.secondaries`); `prelock_secondaries.json` | `scoring/run.py` | Yes |
 
-"Yes" means the printed values are stored in the file named. `scripts/manuscript_values.py` checks anchor values in each row, not every cell.
+"Yes" means the file named holds that item's stored outputs. Only the 38 anchors of `scripts/manuscript_values.py` are checked by script.
 
 ## Path B — from the original providers
 
@@ -145,7 +155,5 @@ Raw third-party data are not redistributed. Retrieve them yourself; their terms 
   but the columns `public`, `bprime_seen` and `*_seen` also used private mempool first-seen observations, which are
   not public and not released. These columns are used only by the `seen` secondary check of P0
   (`historical/scoring/run.py`, `Spec(anchor="SEEN")`); none of them enters the primary state or the primary results.
-- **Identity labels.** Five contracts in the identity map are withheld in the public copy
-  (`historical/README.md`); use the stored `idc` and `i1` columns.
 - **Block range.** The code uses 26,093,737 as the last block of the window (the builders' comments give it as the last
   block before 2026-10-01 00:00 UTC); the paper states that the frozen analysis input ends at block 26,093,736.

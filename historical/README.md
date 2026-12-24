@@ -8,10 +8,10 @@ These are the scripts that built the released frames and computed the released r
 
 ## Changes for publication
 
-Only comments, docstrings, file-path strings and five addresses were changed. Apart from the five addresses (item 2), no expression that computes a value was changed.
+Only comments, docstrings and file-path strings were changed; no expression that computes a value was changed.
 
 1. Private storage paths and host names were replaced with placeholders: home-directory paths became `inputs/…`, `outputs/…` or `runs/…`; data-store paths became `lake/…`; host names became "compute host" or "data host"; script names carrying a host-name prefix had the prefix dropped (e.g. `…_baselines.py` → `baselines.py`), and a directory name inside path strings was shortened (`review_tung_2026-11/` → `review_2026-11/`); one internal tracker reference in a docstring was removed.
-2. `frames/routing.py` labels five contracts (three `AUTOMATION_EXECUTOR` entries and the two `SHARED_CONTRACT_E1E2` contracts) by forensic inference rather than from public documentation. Their addresses are replaced by `<withheld operator contract k>`. With them withheld, `classify` returns `UNKNOWN` for those contracts, so this copy does not reproduce the `idc` and `i1` labels of the released frames for those rows; use the stored columns.
+2. `frames/routing.py`: an internal repository path in the module docstring was removed. The identity map itself, including every contract address, is unchanged.
 3. File names were shortened (`stage1a/frame.py` → `frames/frame_p0.py`, `stage1b/derive_wsl.py` → `frames/derive_inputs.py`, `test_a_dev.py` → `outputs/smooth_benchmark.py`).
 
 The run-time hashes recorded in the released results (`code_sha256` in each `wres_results.json`) are those of the **originals**, listed below; the public copies have their own hashes because of the changes above.
@@ -27,7 +27,7 @@ The run-time hashes recorded in the released results (`code_sha256` in each `wre
 | `frames/preflight.py` | V1 cell configuration (2026-10-28): coarse gap / momentum / volatility levels, identity classes | `realdata/conditional_policy/preflight.py` | `4929f91edcc40f02` | `329cca375b8207cb` |
 | `frames/reference.py` | Binance 1 s kline reduction | `realdata/atlas/reference.py` | `84e8ca6b446a7318` | `6fa6e74181d6cd35` |
 | `frames/replay.py` | Uniswap v3 tick replay (pool price, depth, impact at a block) | `realdata/conditional_policy/stage1a/replay.py` | `62e38ddc67b602da` | identical |
-| `frames/routing.py` | execution-identity map of `tx.to` | `realdata/m_world/phase0/routing.py` | `4a329dbdb4b72511` | `e46699c74afb116e` |
+| `frames/routing.py` | execution-identity map of `tx.to` | `realdata/m_world/phase0/routing.py` | `4a329dbdb4b72511` | `c86edfecf0d85275` |
 | `outputs/counts_combine.py` | Tables 8 and 9, combined | `manuscript/…/p2_evidence/counts_combine.py` | `25a5e27f8bf71ab1` | identical |
 | `outputs/counts_pool.py` | Tables 8 and 9 counts, per pool | `manuscript/…/p2_evidence/counts_pool.py` | `3fd2e026d0895b84` | `af5e7d1583a3b7b8` |
 | `outputs/eda_motivation.py` | Figure 1 inputs | `manuscript/…/derived/eda_motivation.py` | `4de69854ddf84bbc` | `893f8d109cf60f8f` |

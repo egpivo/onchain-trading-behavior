@@ -2,7 +2,7 @@
 Sources (consulted 2026-10-26; documentation and existing forensic records only, no RPC):
   Uniswap universal-router deploy-addresses/mainnet.json and developers.uniswap.org v3 / v4 deployment pages; UniswapX README (mainnet reactors); docs.cow.fi core contracts;
   1inch limit-order-protocol README (AggregationRouterV6); 0xProject contract-addresses addresses.json (chain 1 exchangeProxy);
-  P2 forensics (Blockscout verified source name 'StrategyExecutor', realdata/lp_strategy_p2/forensics/data/b2_endpoint_names.json at 79287ab5)."""
+  P2 forensics (Blockscout verified source name 'StrategyExecutor')."""
 TARGET = "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640"
 UR = "github.com/Uniswap/universal-router deploy-addresses/mainnet.json; developers.uniswap.org v4 deployments"
 VERIFIED = {
@@ -20,13 +20,13 @@ VERIFIED = {
     "0x00000011f84b9aa48e5f8aa8b9897600006289be": ("INTENT_SETTLEMENT", "UniswapX V2 Dutch Order Reactor", "github.com/Uniswap/UniswapX README"),
     "0x0000000015757c461808ea25eb309638b62681cf": ("INTENT_SETTLEMENT", "UniswapX V3 Dutch Order Reactor", "github.com/Uniswap/UniswapX README"),
     "0x6000da47483062a0d734ba3dc7576ce6a0b645c4": ("INTENT_SETTLEMENT", "UniswapX Exclusive Dutch Order Reactor", "github.com/Uniswap/UniswapX README"),
-    "<withheld operator contract 1>": ("AUTOMATION_EXECUTOR", "StrategyExecutor (verified source)", "P2 forensics b2_endpoint_names.json (Blockscout verified)"),
-    "<withheld operator contract 2>": ("AUTOMATION_EXECUTOR", "StrategyExecutor (verified source)", "P2 forensics b2_endpoint_names.json (Blockscout verified)"),
-    "<withheld operator contract 3>": ("AUTOMATION_EXECUTOR", "StrategyExecutor (verified source)", "P2 forensics b2_endpoint_names.json (Blockscout verified)"),
+    "0x8278da54b4a47c0f6f4a0a4b00b6f31678f30181": ("AUTOMATION_EXECUTOR", "StrategyExecutor (verified source)", "P2 forensics b2_endpoint_names.json (Blockscout verified)"),
+    "0xfaa763790b26e7ea354373072bab02e680eeb07f": ("AUTOMATION_EXECUTOR", "StrategyExecutor (verified source)", "P2 forensics b2_endpoint_names.json (Blockscout verified)"),
+    "0x252025df8680c275d0ba80d084e5967d8bd26caf": ("AUTOMATION_EXECUTOR", "StrategyExecutor (verified source)", "P2 forensics b2_endpoint_names.json (Blockscout verified)"),
 }
 SUPPORTED_INFERENCE = {
-    "<withheld operator contract 4>": "E1: contract trading its own balances; 107 submitter EOAs (P2 forensics); no mechanism label",
-    "<withheld operator contract 5>": "E2: contract trading its own balances, often multi-venue (P2 forensics); no mechanism label",
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f": "E1: contract trading its own balances; 107 submitter EOAs (P2 forensics); no mechanism label",
+    "0xbdb3ba9ffe392549e1f8658dd2630c141fdf47b6": "E2: contract trading its own balances, often multi-venue (P2 forensics); no mechanism label",
 }
 NOT_VERIFIED_NOTED = {"0x1111111254eeb25477b68fb85ed929f73a960582": "widely reported as 1inch AggregationRouterV5; official source not located in Phase 0 -> UNKNOWN"}
 

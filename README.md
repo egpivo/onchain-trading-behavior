@@ -170,8 +170,9 @@ Processed analysis frames, fitted models and result files are distributed throug
 third-party data are not redistributed anywhere: `retrieval/` downloads them from the providers, under their terms.
 
 [docs/REPRODUCTION.md](docs/REPRODUCTION.md) describes two paths: from the released artifacts to the manuscript's
-tables and figures (complete for the stored results), and from the providers' raw data to the frames (documented,
-with the gaps listed there). The frame columns and state labels are defined in [docs/STATE_CELLS.md](docs/STATE_CELLS.md).
+tables and figures, and from the providers' raw data to the frames, with the steps that cannot currently be reproduced
+end to end. The release includes a verification script that checks 38 manuscript numerical anchors against the stored
+analysis outputs (`scripts/manuscript_values.py`). The frame columns and state labels are defined in [docs/STATE_CELLS.md](docs/STATE_CELLS.md).
 
 ## Licence
 
