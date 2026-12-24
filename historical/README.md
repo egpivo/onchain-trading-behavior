@@ -10,7 +10,7 @@ These are the scripts that built the released frames and computed the released r
 
 Only comments, docstrings, file-path strings and five addresses were changed. Apart from the five addresses (item 2), no expression that computes a value was changed.
 
-1. Private storage paths and host names were replaced with placeholders: home-directory paths became `inputs/…`, `outputs/…` or `runs/…`; data-store paths became `lake/…`; host names became "compute host" or "data host"; references to host-prefixed script names were shortened (`deepfrk_baselines.py` → `baselines.py`).
+1. Private storage paths and host names were replaced with placeholders: home-directory paths became `inputs/…`, `outputs/…` or `runs/…`; data-store paths became `lake/…`; host names became "compute host" or "data host"; references to host-prefixed script names and a directory name inside path strings were shortened (`deepfrk_baselines.py` → `baselines.py`; `review_tung_2026-11/` → `review_2026-11/`); one internal tracker reference in a docstring was removed.
 2. `frames/routing.py` labels five contracts (three `AUTOMATION_EXECUTOR` entries and the two `SHARED_CONTRACT_E1E2` contracts) by forensic inference rather than from public documentation. Their addresses are replaced by `<withheld operator contract k>`. With them withheld, `classify` returns `UNKNOWN` for those contracts, so this copy does not reproduce the `idc` and `i1` labels of the released frames for those rows; use the stored columns.
 3. File names were shortened (`stage1a/frame.py` → `frames/frame_p0.py`, `stage1b/derive_wsl.py` → `frames/derive_inputs.py`, `test_a_dev.py` → `outputs/smooth_benchmark.py`).
 
@@ -21,7 +21,7 @@ The run-time hashes recorded in the released results (`code_sha256` in each `wre
 | Public copy | Role | Original | SHA-256 of original (first 16) | SHA-256 of public copy |
 |---|---|---|---|---|
 | `frames/construct_opportunities.py` | `asof_age` lookup used by the builders | `realdata/n0/construct_opportunities.py` | `99da4ed0ee7f285c` | `32a5d1c6844d806a` |
-| `frames/derive_inputs.py` | P1–P4 input tables: headers, events, parent transactions (DuckDB) | `realdata/conditional_policy/stage1b/derive_wsl.py` | `0946c30a50c05804` | `0f5ab032060b6209` |
+| `frames/derive_inputs.py` | P1–P4 input tables: headers, events, parent transactions (DuckDB) | `realdata/conditional_policy/stage1b/derive_wsl.py` | `0946c30a50c05804` | `87ddb6db40764487` |
 | `frames/frame_p0.py` | P0 frame builder | `realdata/conditional_policy/stage1a/frame.py` | `9c3618ee828ac772` | `3aca4c473181774d` |
 | `frames/frame_pool.py` | P1–P4 frame builder (calls the P0 state functions unchanged) | `realdata/conditional_policy/stage1b/frame_pool.py` | `2830426142a17403` | `c2c33bd1ee95ea9d` |
 | `frames/preflight.py` | V1 cell configuration (2026-10-28): coarse gap / momentum / volatility levels, identity classes | `realdata/conditional_policy/preflight.py` | `4929f91edcc40f02` | `329cca375b8207cb` |
@@ -35,9 +35,9 @@ The run-time hashes recorded in the released results (`code_sha256` in each `wre
 | `outputs/fig_gap.py` | Figure 3 plot (redrawn from a stored curve) | `manuscript/…/concise/fig_gap.py` | `86abfb90893bd684` | `ac3e1dd6b8358d71` |
 | `outputs/gap_response_pools.py` | Figure 3 and Table 4 inputs | `manuscript/…/derived/gap_response_pools.py` | `d260d857b9fa9dd2` | `4c16d03dcbeebcd8` |
 | `outputs/p2_economics.py` | Table 6 | `manuscript/…/p2_economics/p2_economics.py` | `12a33afa6ec7ab01` | `3f30c0fdb659ad7a` |
-| `outputs/p2_evidence.py` | Tables 5 and 12 (WETH/USDT 0.01% contrasts) | `manuscript/…/p2_evidence/p2_evidence.py` | `5edfda17ed92009f` | `c9c54715fce3fa8d` |
+| `outputs/p2_evidence.py` | Tables 5 and 12 (WETH/USDT 0.01% contrasts) | `manuscript/…/p2_evidence/p2_evidence.py` | `5edfda17ed92009f` | `97edf7ebe093d6f8` |
 | `outputs/smooth_benchmark.py` | Table 11 (smooth benchmark) | `analysis/test_a_dev/test_a_dev.py` | `f58a2b106f78c5a0` | `2bc2ca182b9d3054` |
-| `scoring/baselines.py` | gap-closing rule comparison (Table 2 rule share, Table 8, Table 12) | `stage1a/review_2026-11/baselines.py` | `215de0fea1176539` | `beaa9052c52f0840` |
+| `scoring/baselines.py` | gap-closing rule comparison (Table 2 rule share, Table 8, Table 12) | `stage1a/review_…/deepfrk_baselines.py` | `215de0fea1176539` | `beaa9052c52f0840` |
 | `scoring/model.py` | class model as called by run.py | `realdata/conditional_policy/stage1a/model.py` | `446dfe975008711f` | identical |
 | `scoring/rules.py` | selection and support rules | `realdata/conditional_policy/stage1a/rules.py` | `106ac3ced3ac8b28` | identical |
 | `scoring/run.py` | V1 evaluation run: selection, scoring, C2/C3, secondaries | `realdata/conditional_policy/stage1a/run.py` | `8294fdb58b5836d8` | `645f337b5323684f` |

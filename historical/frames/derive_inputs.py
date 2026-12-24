@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage 1b A-PREP, the data host: derive compact per-pool datasets for P1-P4 (read-only on the canonical lake and on the fullrange dataset).
 
-Authorisation: #26 (research-lead decisions on draft e31081a): D-6 (zero-RPC import of the P1 / P3 / P4 increments, new manifested dataset),
+Scope: zero-RPC import of the P1 / P3 / P4 increments (new manifested dataset),
 A-PREP (derive event / parent / anchor datasets; no RPC; no canonical file modified). Nothing here computes an action-given-state statistic.
 
 Outputs under OUT (a NEW directory; refuses to run if OUT/MANIFEST.json exists):
