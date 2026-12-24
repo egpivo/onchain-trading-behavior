@@ -5,8 +5,11 @@ description = "Address-level latent-class logit: separates persistent propensity
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Wen-Ting Wang" }, { name = "Shen-Ning Tung" }]
-maintainers = [{ name = "Wen-Ting Wang" }]
+authors = [
+    { name = "Wen-Ting Wang", email = "egpivo@gmail.com" },
+    { name = "Shen-Ning Tung", email = "tung@math.nthu.edu.tw" },
+]
+maintainers = [{ name = "Wen-Ting Wang", email = "egpivo@gmail.com" }]
 keywords = ["latent class", "logit", "market microstructure", "uniswap"]
 classifiers = [
     "Programming Language :: Python :: 3",
