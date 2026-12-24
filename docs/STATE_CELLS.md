@@ -64,16 +64,23 @@ The cell labels use the pool's latest public end-of-block price, compared with t
 
 ### Where the cut-offs come from
 
-| Boundaries | How they were set | Data used |
+The boundaries are of two kinds. The gap and momentum boundaries are fixed numbers. The volatility edges are quantiles computed from data. A fixed number is not evidence that its choice was independent of earlier work with the data, and the records below are what survives of that history (Appendix C of the paper, *State-cell boundaries*).
+
+| Boundaries | Kind | Recorded history |
 |---|---|---|
-| Gap ±5, ±20 bp | Fixed values | None |
-| Momentum ±5 bp on r60 | Fixed value | None |
-| Volatility 9.97278912181958 / 16.67886318202182 bp | 1/3 and 2/3 quantiles of rv300 over every valid block-start state of the P0 pool, January 2025 – March 2026. No trade or direction variable enters. Computed once, then fixed and used unchanged for all five pools | ETHUSDT rv300 only. The period includes the first three test months, as a state series |
-| Trade size and priority fee (P0 only) | Training-window quartiles of the variable itself, on non-solver rows with a valid value: USD > 0 for size; a typed transaction with fee ≥ 0 for the priority fee (`states.train_edges`). V1 edges: 500 / 3,850 / 37,296.57 USD and 0.04559 / 0.97 / 2.19254 gwei | P0 training window |
+| Gap ±5, ±20 bp | Fixed values | The 5 bp gap threshold was set on 2026-10-20 in earlier exploratory analyses of the development pool (P0) and matches that pool's fee. The configuration of a further exploratory analysis, dated 2026-10-22, recorded a gap grid of 5, 10, 20 and 40 bp. That configuration specifies data from January 2025 to March 2026 and states that their gap-closing outcomes had already been examined descriptively. The records do not show why 20 bp was chosen, or whether those results influenced the boundaries |
+| Momentum ±5 bp on r60 | Fixed value | A 5 bp edge for the 60 s return first appears in the same 2026-10-22 configuration. The records do not show why that value was chosen |
+| Volatility 9.97278912181958 / 16.67886318202182 bp | Computed quantiles | 1/3 and 2/3 quantiles of rv300 over every valid block-start state of the P0 pool, January 2025 – March 2026, a period that includes the first three test months. No trade or direction variable enters. Computed once, then fixed and used unchanged for all five pools |
+| Trade size and priority fee (P0 only) | Rule, applied per run | Training-window quartiles of the variable itself, on non-solver rows with a valid value: USD > 0 for size; a typed transaction with fee ≥ 0 for the priority fee (`states.train_edges`). V1 edges: 500 / 3,850 / 37,296.57 USD and 0.04559 / 0.97 / 2.19254 gwei |
 
 The volatility edges are terciles of block-start states over that period. They are not terciles of any pool's swaps, and they are not computed per pool. They therefore need not split a given pool's swaps into equal thirds.
 
-The gap, momentum and volatility cut-offs, and the rule for the trade-size and priority-fee edges, were fixed on 2026-10-28 (12:30 UTC), before any evaluation run. The trade-size and priority-fee edge values are computed by that rule within each run.
+Timeline:
+- **2026-10-20 and 2026-10-22** — exploratory analyses (not part of the V1 evaluation) set the 5 bp gap threshold and recorded the 5 / 10 / 20 / 40 bp gap grid and the 5 bp return edge. The analyses of 2026-10-17 to 21 used development-pool swaps from 2026-09-19 to 10-16 and from April–May 2026, both of which include test-period swaps; the 2026-10-22 configuration specifies a data window that includes the first three test months.
+- **2026-10-28 (12:30 UTC)** — the cell configuration of V1 fixed the gap, momentum and volatility cut-offs and the rule for the trade-size and priority-fee edges, as a coarse partition for checking support.
+- **2026-10-29** — the model specification, selection rules and pre-specified test were frozen, before test-period outcomes in any pool were scored under the V1 protocol.
+
+The trade-size and priority-fee edge values are computed by their rule within each run.
 
 ## C2: support and conditional mutual information
 
