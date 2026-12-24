@@ -149,5 +149,10 @@ Raw third-party data are not redistributed. Retrieve them yourself; their terms 
   but the columns `public`, `bprime_seen` and `*_seen` also used private mempool first-seen observations, which are
   not public and not released. These columns are used only by the `seen` secondary check of P0
   (`historical/scoring/run.py`, `Spec(anchor="SEEN")`); none of them enters the primary state or the primary results.
-- **Block range.** The code uses 26,093,737 as the last block of the window (the builders' comments give it as the last
-  block before 2026-10-01 00:00 UTC); the paper states that the frozen analysis input ends at block 26,093,736.
+
+### Block range
+
+Two block numbers appear, and they measure different things. 26,093,737 is the inclusive processing limit used by the
+code (`block_number <= 26093737`; the builders' comments give it as the last block before 2026-10-01 00:00 UTC).
+26,093,736 is the final block represented in the frozen analysis input, as stated in the paper. The one-block
+difference is intended; it is not a discrepancy or a data error.
