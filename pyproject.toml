@@ -10,7 +10,6 @@ maintainers = [{ name = "Wen-Ting Wang" }]
 keywords = ["latent class", "logit", "market microstructure", "uniswap"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering",
 ]
