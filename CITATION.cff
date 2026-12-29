@@ -14,7 +14,7 @@ authors:
     email: tung@math.nthu.edu.tw
     orcid: "https://orcid.org/0000-0002-4646-3575"
 preferred-citation:
-  type: unpublished
+  type: article
   title: "State-Conditional Trading Behavior Across Onchain Execution Identities"
   authors:
     - given-names: Wen-Ting
@@ -23,3 +23,8 @@ preferred-citation:
     - given-names: Shen-Ning
       family-names: Tung
       orcid: "https://orcid.org/0000-0002-4646-3575"
+  journal: "arXiv preprint arXiv:2612.41768"
+  year: 2026
+  month: 12
+  doi: "10.48550/arXiv.2612.41768"
+  url: "https://arxiv.org/abs/2612.41768"
