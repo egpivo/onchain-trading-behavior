@@ -21,7 +21,7 @@ What the release contains:
 |---|---|---|
 | Executable public scripts | `src/latent_response_logit/` (frozen engine, selection, rules, scoring, states), `retrieval/`, `scripts/` | Yes; tested |
 | Recovered historical scripts, for reference | `historical/` (frame builders, evaluation run, table and figure inputs) | No: they read the authors' storage layout |
-| Missing historical scripts | Generators of Table 3, Table 13, Figures 4–5 and the October–November extension | Not available |
+| Missing historical scripts | Generators of Table 3, Figures 4–5 and the October–November extension; Table 13 scripts located but not released (`historical/README.md`) | Not available |
 | Released numerical outputs | Hugging Face dataset: fitted models, stored result files, frame build logs (no frames) | n/a |
 | Steps not reproducible end to end | Raw data → frames (*Path B gaps*) | No |
 
@@ -33,7 +33,8 @@ What the release contains:
 | Raw Binance klines | Retrievable from the provider (`retrieval/binance_klines.py`, no credentials) |
 | Raw Ethereum events, headers and swap transactions | Retrievable with your own JSON-RPC endpoint (`retrieval/ethereum_rpc.py`); new code, tested on synthetic responses only |
 | Analysis frames from raw data | Not independently reproducible end to end at present (*Path B gaps*) |
-| Table 3, Table 13, Figures 4–5 and the October–November extension | Generator unavailable; outputs released (`historical/README.md`) |
+| Table 3, Figures 4–5 and the October–November extension | Generator unavailable; outputs released (`historical/README.md`) |
+| Table 13 | Generator located in the authors' archive, not released or re-run; outputs released (`historical/README.md`) |
 
 ## Environment
 
@@ -92,7 +93,7 @@ Paths are relative to `HF_DIR/results/scores/`; scripts are in `historical/`.
 | Table 10 | `test_period/preserved/P?/prelock_DIR.json` (`V2.candidates`, λ∆ = 3) | `scoring/run.py` | Yes |
 | Table 11 | `smooth_benchmark/test_a_dev_P2.json` (`contrasts`) | `outputs/smooth_benchmark.py` | Yes |
 | Table 12 | `baselines_P2.json` (`baselines.B2_arb.crosstab_class_by_group`); `p2_evidence.json` | `scoring/baselines.py`, `outputs/p2_evidence.py` | Yes |
-| Table 13 | `class_c/step3c_results.json` (`overall`, `strata`) | generator unavailable | Yes |
+| Table 13 | `class_c/step3c_results.json` (`overall`, `strata`) | generator located, not released | Yes |
 | Table 14 | `wres_results.json` (`DIR.secondaries`); `prelock_secondaries.json` | `scoring/run.py` | Yes |
 
 "Yes" means the file named holds that item's stored outputs. Only the 38 anchors of `scripts/manuscript_values.py` are checked by script.

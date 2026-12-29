@@ -50,7 +50,8 @@ The scripts that produced the following released outputs were not preserved; onl
 
 - the monthly decomposition and operator-clustered intervals (`results/scores/monthly/test_period_by_month/`; Table 3, Figure 5);
 - the October–November 2026 extension (`results/scores/monthly/oct_nov_extension/`; Section 3.5, Figure 5);
-- the class C analyses (`results/scores/class_c/`; Table 13 and the timing diagnostics);
 - the plotting code of Figures 4 and 5.
+
+The class C analyses (`results/scores/class_c/`; Table 13 and the timing diagnostics) are a separate case. Their scripts were later located in the authors' archive, stored with outputs that are byte-identical to the released `step3c_results.json`, `step3d_results.json` and `step6_results.json`, and last modified shortly before those outputs were written. These outputs do not record a script hash, so the link rests on that match. The scripts are not part of this release and have not been re-run.
 
 Figure 2 is a diagram and Table 1 is text; neither has a data input.
