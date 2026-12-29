@@ -1,8 +1,11 @@
 # State-Conditional Trading Behavior Across Onchain Execution Identities
 
 [![tests](https://github.com/egpivo/onchain-trading-behavior/actions/workflows/ci.yml/badge.svg)](https://github.com/egpivo/onchain-trading-behavior/actions/workflows/ci.yml)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.41768-b31b1b.svg)](https://arxiv.org/abs/2612.41768)
 
-A research implementation of a latent-class logit model for identifying address-level heterogeneity in how onchain traders' buying probability responds to observed market states.
+Code for the paper [*State-Conditional Trading Behavior Across Onchain Execution Identities*](https://arxiv.org/abs/2612.41768) (Wang and Tung, 2026): a latent-class logit model for address-level heterogeneity in how onchain traders' buying probability responds to observed market states.
+
+**Main result.** On Uniswap v3 swaps, letting the state response vary by latent class improves the held-out log score by 0.108 nats per swap over a shared-response baseline in the development pool, and passes a pre-specified test in three of four overlapping pools. An exploratory rule based on past trading recovers most of the gain in three pools.
 
 The model separates each address's baseline buying propensity from its state-dependent response, using exact latent-class marginalization and penalized marginal maximum likelihood estimation.
 
@@ -178,9 +181,21 @@ analysis outputs (`scripts/manuscript_values.py`). The frame columns and state l
 
 ## Citation
 
-Please cite the paper:
+If you use this code, please cite the paper:
 
-> Wen-Ting Wang and Shen-Ning Tung. *State-Conditional Trading Behavior Across Onchain Execution Identities.*
+> Wen-Ting Wang and Shen-Ning Tung (2026). *State-Conditional Trading Behavior Across Onchain Execution Identities.* arXiv:2612.41768 [q-fin.TR]. https://arxiv.org/abs/2612.41768
+
+```bibtex
+@misc{wang2026stateconditional,
+  title         = {State-Conditional Trading Behavior Across Onchain Execution Identities},
+  author        = {Wang, Wen-Ting and Tung, Shen-Ning},
+  year          = {2026},
+  eprint        = {2612.41768},
+  archivePrefix = {arXiv},
+  primaryClass  = {q-fin.TR},
+  url           = {https://arxiv.org/abs/2612.41768}
+}
+```
 
 Citation metadata is in [CITATION.cff](CITATION.cff); contributors are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
