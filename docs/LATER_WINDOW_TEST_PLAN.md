@@ -87,7 +87,13 @@ An advantage means that the estimate reaches 0.010 and the true difference is li
 
 ## 5. Two exploratory tests of class C
 
-Class C buys ETH more often when ETH is more expensive in the pool. Both tests use the *gap spread*: its share of buys when the gap is at least 5 basis points, minus its share when the gap is at most −5. It was +0.71 in the fitting period. Class memberships stay frozen. A cell needs at least 1,000 weighted swaps and 20 operators. Weighted swaps are not a count of observed swaps: they are the sum, over the swaps in the cell, of each swap's address's class C membership probability under the stored V1 fit, as in the [released class-response code](https://github.com/egpivo/onchain-trading-behavior/blob/f14121a/historical/outputs/p2_economics.py#L106-L108). The buy share uses the same weights.
+Class C buys ETH more often when ETH is more expensive in the pool. Both tests use the *gap spread*: its share of buys when the gap is at least 5 basis points, minus its share when the gap is at most −5. It was +0.71 in the fitting period. Class memberships stay frozen. A cell needs both at least 1,000 weighted swaps and at least 20 operators.
+
+Weighted swaps are not a count of observed swaps: they are the sum, over the swaps in the cell, of each swap's address's class C membership probability under the stored V1 fit, as in the [released class-response code](https://github.com/egpivo/onchain-trading-behavior/blob/f14121a/historical/outputs/p2_economics.py#L106-L108). The buy share uses the same weights.
+
+**Operators.** This is a separate count, as in Table 13 of the paper: the number of distinct operators with at least one swap in the cell from an address whose class C membership probability is strictly above 0.5. It counts operators, not addresses or swaps. The mapping is the stored V1 mapping (Appendix E of the paper; [code](https://github.com/egpivo/onchain-trading-behavior/blob/f14121a/historical/outputs/p2_economics.py#L33-L38)). Addresses with the same most frequent destination contract (`tx_to`) in the fitting period form one operator if that contract is not on the code's public-contract list and at least two addresses share it. Every other address is its own operator.
+
+**Insufficient support.** If a cell misses either threshold, mark it as *insufficient support* and do not report a spread that requires it. This is not an *unclear* result. In this section, *unclear* applies only when the cells meet both thresholds but the interval does not permit a clear reading.
 
 First, check that the spread is still positive in the new window with the paper's lagged gap. If its interval includes zero, the test did not establish that the pattern recurs. If the whole interval is below zero, the pattern reversed. In either case, we report the two tests but do not interpret them.
 
