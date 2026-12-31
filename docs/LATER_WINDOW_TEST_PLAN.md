@@ -87,13 +87,13 @@ An advantage means that the estimate reaches 0.010 and the true difference is li
 
 ## 5. Two exploratory tests of class C
 
-Class C buys ETH more often when ETH is more expensive in the pool. Both tests use the *gap spread*: its share of buys when the gap is at least 5 basis points, minus its share when the gap is at most −5. It was +0.71 in the fitting period. Class memberships stay frozen. A cell needs at least 1,000 weighted swaps and 20 operators.
+Class C buys ETH more often when ETH is more expensive in the pool. Both tests use the *gap spread*: its share of buys when the gap is at least 5 basis points, minus its share when the gap is at most −5. It was +0.71 in the fitting period. Class memberships stay frozen. A cell needs at least 1,000 weighted swaps and 20 operators. Weighted swaps are not a count of observed swaps: they are the sum, over the swaps in the cell, of each swap's address's class C membership probability under the stored V1 fit, as in the [released class-response code](https://github.com/egpivo/onchain-trading-behavior/blob/f14121a/historical/outputs/p2_economics.py#L106-L108). The buy share uses the same weights.
 
 First, check that the spread is still positive in the new window with the paper's lagged gap. If its interval includes zero, the test did not establish that the pattern recurs. If the whole interval is below zero, the pattern reversed. In either case, we report the two tests but do not interpret them.
 
 | Test | Comparison | Reading |
 | --- | --- | --- |
-| **Timing** | The spread with the lagged gap against the spread with a fresher gap (G_NEW) | Fresher spread above zero: old prices alone do not explain the pattern. Below zero: the pattern reverses with fresher prices, which points to timing. Otherwise unclear. |
+| **Timing** | The spread with the lagged gap against the spread with a fresher gap (G_NEW) | Fresher spread above zero: the pattern persists under the G_NEW definition. Below zero: the pattern reverses under the G_NEW definition. Otherwise unclear. |
 | **Routing** | The spread among transactions with a single observed Uniswap v3 swap (about 66% of the fitting-period swaps) | Above zero: the pattern also appears among these transactions. Otherwise unclear. |
 
 "Above" and "below" zero refer to the whole 95% interval.
@@ -118,11 +118,11 @@ First, check that the spread is still positive in the new window with the paper'
 - The filter follows Table 13. It applies only to the routing diagnostic and keeps a scored swap when it is the only observed Uniswap v3 swap in its transaction, counted across all Uniswap v3 pools in the event data.
 - For every block containing a WETH/USDT 0.01% swap, retrieve all Uniswap v3 Swap events in that block and count them by transaction across pools. The count uses event logs. Swaps on other venues are outside its coverage.
 
-These tests describe a pattern. They do not identify a strategy, and they do not affect the main test.
+These tests describe a pattern. The timing test compares two definitions of the gap and is not a causal identification. Neither test identifies a strategy, and neither affects the main test.
 
 ## 6. What the test can and cannot show
 
-- **Power, for Smooth-Gap only.** As an illustration, take the development standard error of 0.00575 (the width of the 95% interval divided by 3.92) and a normal approximation. The first contrast then shows an advantage about 88% of the time if the true difference is 0.018, but only about 35% if it is 0.009. The new window may be less precise, because few operators are likely to dominate it, so the real chances may be lower. These figures do not cover Smooth-All, where the development estimate was slightly negative. The class model's gain over the shared response has roughly halved since development, from 0.126 to 0.057 and 0.070 in October and November. An unclear result is therefore a real possibility.
+- **Power, for Smooth-Gap only.** As an illustration, take the development standard error of 0.00575 (the width of the 95% interval, taken from its unrounded endpoints, divided by 3.92) and a normal approximation. The first contrast then shows an advantage about 88% of the time if the true difference is 0.018, but only about 35% if it is 0.009. The new window may be less precise, because few operators are likely to dominate it, so the real chances may be lower. These figures do not cover Smooth-All, where the development estimate was slightly negative. The class model's gain over the shared response has roughly halved since development, from 0.126 to 0.057 and 0.070 in October and November. An unclear result is therefore a real possibility.
 - **Few operators.** October and November had about 6 effective operators, and the largest held 38 to 39% of scored swaps. Intervals from so few operators are approximate.
 - **Shrinking coverage.** The scored share of complete-state swaps was 15% in October and 10% in November, mostly because new addresses have no history in the frozen fit.
 - **Support is close to the limit.** The rule needs 50 addresses active across cells; October and November had 60 each.
