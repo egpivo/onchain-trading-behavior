@@ -97,6 +97,8 @@ Weighted swaps are not a count of observed swaps: they are the sum, over the swa
 
 First, check that the spread is still positive in the new window with the paper's lagged gap. If its interval includes zero, the test did not establish that the pattern recurs. If the whole interval is below zero, the pattern reversed. In either case, we report the two tests but do not interpret them.
 
+**If the lagged spread lacks support.** If either of its cells misses a threshold, mark the lagged spread as *insufficient support*, not *unclear*. This applies to the opening check above and to the lagged baseline on the common sample of the timing test. Without that baseline, we do not report differences from it or interpret the timing test. Support for the routing test is judged on its own cells. They use the same lagged gap on a subset of the swaps in the opening check, so whenever a cell of that check misses a threshold, the matching routing cell misses it too.
+
 | Test | Comparison | Reading |
 | --- | --- | --- |
 | **Timing** | The spread with the lagged gap against the spread with a fresher gap (G_NEW) | Fresher spread above zero: the pattern persists under the G_NEW definition. Below zero: the pattern reverses under the G_NEW definition. Otherwise unclear. |
