@@ -51,6 +51,8 @@ If a secondary model's scoring code is not final before the window's data are co
 
 When each rule is agreed, its code hash and the date are added here before any data from the window are collected.
 
+**Class C exploratory tests (plan Section 5): scoring code not implemented, unresolved.** At research commit `a36456d`, the scoring code for the Section 5 class C tests does not exist. This covers the gap spreads and the timing and routing comparisons. Only the cell support rule (at least 1,000 weighted swaps and at least 20 operators) is implemented. This does not affect the two main contrasts of Section 4. No class C timing or routing result is claimed as frozen by this file. Before any class C result is reported, a separate implementation must be reviewed by both authors, with its own checksum record.
+
 ## 4. Pre-freeze checks (already done, no window data)
 
 - The model files in Sections 1 and 2 were downloaded again on 2027-01-01 from the candidate store, and their SHA-256 values matched. The operator mapping is not in that store and was not downloaded again; its SHA-256 was checked when the scoring code loaded it. A load-only check with the scoring code below passed, and nothing was scored.
