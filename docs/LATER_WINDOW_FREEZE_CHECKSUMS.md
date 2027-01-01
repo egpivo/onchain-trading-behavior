@@ -53,7 +53,7 @@ When each rule is agreed, its code hash and the date are added here before any d
 
 ## 4. Pre-freeze checks (already done, no window data)
 
-- The candidate files were downloaded again on 2027-01-01 and every SHA-256 above matched. A load-only check with the scoring code below passed, and nothing was scored.
+- The model files in Sections 1 and 2 were downloaded again on 2027-01-01 from the candidate store, and their SHA-256 values matched. The operator mapping is not in that store and was not downloaded again; its SHA-256 was checked when the scoring code loaded it. A load-only check with the scoring code below passed, and nothing was scored.
 - October–November 2026 (already scored): the design used for the later window gives the same scored rows, in the same order, with bitwise-identical state matrices, missingness and operator mapping as the path that produced the recorded October–November scores.
 
 ## 5. Code
