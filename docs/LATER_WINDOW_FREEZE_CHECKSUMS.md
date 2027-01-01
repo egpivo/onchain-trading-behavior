@@ -75,6 +75,20 @@ Frozen collector: `prospective/collector/collect.py`, SHA-256 `c76e9d6a6fcd68585
 
 `prospective/scorer/adapter.py` turns the collector's files into frame inputs. Its hash is fixed by the frozen commit, but it has been tested only on synthetic data. A regression on real historical data has not been done; this is a recorded open item.
 
+**Addendum (2027-01-01): `prospective/scorer/adapter.py` changed before any window data were collected.** The owner decided on 2027-01-01 to correct the adapter's Binance reference series. The text above and the checksum list below are kept as recorded at the freeze. For this one file, the list entry `dec0405e7e9cd6f7a1a1e5ffbed991d2fb687cbdb4783addc77ae3a7411dc5bc` is replaced by the new value.
+
+- **New SHA-256:** `38d3ac96fd7004b4f388e588a3daa6fa68eb0f2439815d1a05aa207d3488cd51` (research pull request #76, commit `364528e9e392b75a531f7efbd2cff9f5e83da191`).
+- **Change.** When the Binance one-second files are reduced, only seconds with at least one trade (kline column 8 > 0) are kept. Nothing else in the file changed. The collector (`c76e9d6a…`) and every other hash in the list are unchanged.
+- **Reason: plan Section 3 and the paper's rule.** The plan uses the "last Binance one-second close strictly before the target block timestamp, at most two seconds old" and calls the age limit "the paper's rule for ETHUSDT". The paper's series was built by `realdata/atlas/reference.py` (`84e8ca6b…`, in the list below), which keeps only seconds with trades. The frozen adapter kept every second. A second without a trade repeats the last traded close, so a stale close would have counted as fresh under the two-second rule. The rule follows from the plan and the paper's code. It was not chosen by looking at any result.
+- **Evidence (October–November 2026 data that already existed; no new data were downloaded):**
+  - The Binance daily files match their published checksums.
+  - The changed adapter reproduces the four reference files used for the recorded October–November frame. The arrays are identical, and the files are byte-identical when written in the same compressed format.
+  - On the recorded frame, the same 69,524 of 601,466 swaps have no valid exchange close (38,186 in October, 31,338 in November), and the scored rows stay 35,026 (October) and 18,926 (November), as recorded. With the unchanged adapter, almost none would have lacked one.
+  - On a replay of the frozen collector for October–November 2026, the changed adapter reproduces the recorded frame inputs. The only exception is a last-digit floating-point difference in one column that the frame does not use.
+  - The shuffled-direction run of Section 3, repeated with class C on these inputs, passes its non-numerical checks. Its outputs are sealed and were not opened.
+  - A full rebuild of the frame from the adapter's output has not been done.
+- **No window data had been collected** when the change was made. The collection timer was not running, and the collection ledger has no 2027 date.
+
 ```
 c76e9d6a6fcd68585dd3394001c81a1713d10889bc8d8478b32e6cbde61f5f96  prospective/collector/collect.py
 c323d43fc081a26d6060cc640c45481c690e21b96cbebf234d490c93a4ead0bb  prospective/ops/gate.py
