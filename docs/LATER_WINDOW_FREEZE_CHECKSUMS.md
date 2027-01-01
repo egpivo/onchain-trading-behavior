@@ -1,12 +1,15 @@
 # Later window: freeze checksums
 
-**Status: PROPOSED. Not frozen.** This file becomes the public checksum record only when both authors have approved it and it is merged. Until then, no model, code or rule listed here is frozen.
+**Status: FROZEN on 2027-01-01 (owner-led).** The four core models (Section 1) and the scoring code at research commit `4d76dc96119ac71af3f38f31a3c176b0814069ae` (Section 5), including the collector, are frozen, and their checksums are recorded here. The freeze was recorded by Wen-Ting under the approved test plan v1.0 (Section 7: the freeze is Wen-Ting's). Data collection for 2027-01-01 onward starts only after this record is on main.
 
 | Gate | State |
 |---|---|
-| Both authors approve the artifacts, code and rules below | CLOSED |
-| This file merged into the public record | CLOSED |
-| Collection of window data authorized | CLOSED: no data from the window have been collected |
+| Core models frozen (decision A, recorded by the owner) | PASSED, 2027-01-01 |
+| Scoring code and collector frozen at `4d76dc9` | PASSED, 2027-01-01 |
+| This file merged into the public record | PENDING: passes when this pull request is merged |
+| Collection of window data authorized | CLOSED: a separate step after this record is on main; no data from the window have been collected |
+
+Recorded open item that does not block the freeze: the co-author's agreement to the largest-operator ranking (Section 3) is not yet recorded.
 
 Test plan: `docs/LATER_WINDOW_TEST_PLAN.md` version 1.0, merged in #7 (merge commit `05a04fa7c3617ada063df9e54c43e1a6729a9372`, 2026-12-31 17:00 UTC), SHA-256 `7d49f1fa2627805804e5ad70f740a5673fde2fc333fff2e7f173b8dfb70fcf64`.
 
@@ -16,14 +19,14 @@ Window: WETH/USDT 0.01%, 2027-01-01 00:00 UTC to 2027-03-31 23:59:59 UTC. It is 
 
 | Model | File | SHA-256 | Status |
 |---|---|---|---|
-| Class model (K = 3) and shared-response model | `refit_DIR.pkl` (stored V1 fit, not refitted; public release `34e4b54a`) | `dd2a290084562a83d366d9b88a6c215645e2581d4248a0a404d7825afde43544` | proposed |
-| Smooth-Gap | `smooth_gap_fit.pkl` (refitted once on 2026-12-30; 3 df, penalty 3.0) | `2828f781cf3e98f3185afd6aa70847d3b72f25378cea07f4014bbf6e71f9bd83` | proposed |
-| Smooth-All | `smooth_all_fit.pkl` (refitted once on 2026-12-30; 3 df, penalty 3.0) | `8e5b2f9c4e315e91f701881c1ec5658738bf7905027bafdbe31418d0e9c26fcd` | proposed |
-| Section 3 quantities, stored with the four | `section3_quantities.json` | `a0ea0926faea0207dc25274daa7d614e2faa22693b2963df77ccbda0a862805c` | proposed |
+| Class model (K = 3) and shared-response model | `refit_DIR.pkl` (stored V1 fit, not refitted; public release `34e4b54a`) | `dd2a290084562a83d366d9b88a6c215645e2581d4248a0a404d7825afde43544` | frozen (2027-01-01) |
+| Smooth-Gap | `smooth_gap_fit.pkl` (refitted once on 2026-12-30; 3 df, penalty 3.0) | `2828f781cf3e98f3185afd6aa70847d3b72f25378cea07f4014bbf6e71f9bd83` | frozen (2027-01-01) |
+| Smooth-All | `smooth_all_fit.pkl` (refitted once on 2026-12-30; 3 df, penalty 3.0) | `8e5b2f9c4e315e91f701881c1ec5658738bf7905027bafdbe31418d0e9c26fcd` | frozen (2027-01-01) |
+| Section 3 quantities, stored with the four | `section3_quantities.json` | `a0ea0926faea0207dc25274daa7d614e2faa22693b2963df77ccbda0a862805c` | frozen (2027-01-01) |
 
 Fitting data: the V1 fitting rows (`wexp_fit`) of the V1 WETH/USDT 0.01% frame, SHA-256 `192acd659d01b886b7ac15d1b414f97c0b6b6f3c74c66c2669eb35e017f4e817`. The data run through December 2025 only.
 
-These four entries were checked again on 2027-01-01. Their full SHA-256 values match the candidate copy, a fresh download from the candidate store, the store's file records and the scoring code's pinned values. The check is recorded in `prospective/freeze_entries/B2_CORE_FOUR_FINAL_ENTRIES.md` at research commit `4d76dc9`. The Status column changes to final only when both authors record these four files and the Section 3 quantities as final.
+These four entries were checked again on 2027-01-01. Their full SHA-256 values match the candidate copy, a fresh download from the candidate store, the store's file records and the scoring code's pinned values. The check is recorded in `prospective/freeze_entries/B2_CORE_FOUR_FINAL_ENTRIES.md` at research commit `4d76dc9`. On 2027-01-01 the owner recorded these four files and the Section 3 quantities as final (decision A), with no refit, and they are frozen with the SHA-256 values above.
 
 Operator mapping (stored V1 mapping, plan Section 4): `per_origin.parquet`, SHA-256 `b8411205d9580d0dd6c1f52faeec5303ae6ecbd3723a5795d281adb206472fd0`. It has 1,677 operators, and only the columns origin and operator are used.
 
@@ -31,8 +34,8 @@ Operator mapping (stored V1 mapping, plan Section 4): `per_origin.parquet`, SHA-
 
 | Model | File | SHA-256 | Status |
 |---|---|---|---|
-| K = 2 | `k2_fit.pkl` (stored fit, not refitted; public release `34e4b54a`) | `002a36ddd2b4ae90aed4b315ee0afa9d935df0a804f00c7394f413117f3ccc9c` | fit proposed; **scoring code for the window not yet written** |
-| Gap-closing rule (B2_arb) | `b2_arb_fit.pkl` (the single refit of 2026-12-30 from `historical/scoring/baselines.py` at `f14121a`; reused, not refitted again) | `1050446c37b00a529f991af7180d79633e18cdd371a4daa1cd8908b7e4ffa693` | fit proposed; **scoring code for the window not yet written** |
+| K = 2 | `k2_fit.pkl` (stored fit, not refitted; public release `34e4b54a`) | `002a36ddd2b4ae90aed4b315ee0afa9d935df0a804f00c7394f413117f3ccc9c` | fit recorded; **no window scoring code at the freeze: not frozen for the window, reported as unavailable** |
+| Gap-closing rule (B2_arb) | `b2_arb_fit.pkl` (the single refit of 2026-12-30 from `historical/scoring/baselines.py` at `f14121a`; reused, not refitted again) | `1050446c37b00a529f991af7180d79633e18cdd371a4daa1cd8908b7e4ffa693` | fit recorded; **no window scoring code at the freeze: not frozen for the window, reported as unavailable** |
 
 Gap-closing rule, reproduction check on the original V1 test swaps (698,355), run once on 2026-12-30:
 - gain over the shared-response model: 0.0644457 nats per swap;
@@ -42,7 +45,7 @@ Gap-closing rule, reproduction check on the original V1 test swaps (698,355), ru
 
 This is a check that the published code reproduces the archived result. It is not a model selection or tuning step. Validation record SHA-256: `1960182c796740d61daed8f3f7e7344dbf3790e3b786d1c6c77138d0f738ef56`.
 
-If a secondary model's scoring code is not final before the window's data are collected, its comparison is reported as unavailable, with the reason (plan Section 3).
+Neither secondary model had window scoring code at the freeze. Their comparisons are therefore reported as unavailable, with this reason (plan Section 3).
 
 ## 3. Rules recorded before the freeze (not part of the two main contrasts)
 
@@ -66,7 +69,9 @@ Class C results are exploratory and do not affect the two main contrasts of Sect
 
 Research code repository `egpivo/onchain-trading-behavior-research` (to be released after scoring, plan Section 7), commit `4d76dc96119ac71af3f38f31a3c176b0814069ae`. Its tree is identical to the commit of the shuffled-direction run, `8aa9bdc`. The list below includes the full import closure of the scoring code, empty package files included, as well as the collector, the collection gate, the fitting drivers and the shuffled-direction harness. Python 3.13; numpy 2.5.4, scipy 1.18.1, pandas 3.0.6, pyarrow 26.0.0 (`requirements/analysis.lock.txt`).
 
-`prospective/scorer/adapter.py` turns the collector's files into frame inputs. It is listed for completeness, but it has been tested only on synthetic data so far. A test on real historical data is pending and will be recorded here before the freeze.
+Frozen collector: `prospective/collector/collect.py`, SHA-256 `c76e9d6a6fcd68585dd3394001c81a1713d10889bc8d8478b32e6cbde61f5f96` at `4d76dc9`. Window data are collected only with a collector whose SHA-256 equals this value.
+
+`prospective/scorer/adapter.py` turns the collector's files into frame inputs. Its hash is fixed by the frozen commit, but it has been tested only on synthetic data. A regression on real historical data has not been done; this is a recorded open item.
 
 ```
 c76e9d6a6fcd68585dd3394001c81a1713d10889bc8d8478b32e6cbde61f5f96  prospective/collector/collect.py
