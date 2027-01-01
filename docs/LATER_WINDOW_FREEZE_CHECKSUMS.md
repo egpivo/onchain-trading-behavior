@@ -47,6 +47,8 @@ This is a check that the published code reproduces the archived result. It is no
 
 Neither secondary model had window scoring code at the freeze. Their comparisons are therefore reported as unavailable, with this reason (plan Section 3).
 
+**Addendum (2027-01-01).** Window scoring code for both secondary models was written later the same day, before any window data were collected, and the owner decided to include the secondary comparisons. Its checksums are in [`LATER_WINDOW_SECONDARY_CHECKSUMS.md`](LATER_WINDOW_SECONDARY_CHECKSUMS.md). The text above is kept as recorded at the freeze. If that addendum is not in the public record before the first window collection, the statement above applies.
+
 ## 3. Rules recorded before the freeze (not part of the two main contrasts)
 
 The specifications below were recorded on 2027-01-01 in a specification record that resolves each open item against the plan first and the V1 code second. They are implemented at research commit `4d76dc9`. The code hashes are in Section 5.
