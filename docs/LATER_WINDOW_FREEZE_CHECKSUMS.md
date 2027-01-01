@@ -23,6 +23,8 @@ Window: WETH/USDT 0.01%, 2027-01-01 00:00 UTC to 2027-03-31 23:59:59 UTC. It is 
 
 Fitting data: the V1 fitting rows (`wexp_fit`) of the V1 WETH/USDT 0.01% frame, SHA-256 `192acd659d01b886b7ac15d1b414f97c0b6b6f3c74c66c2669eb35e017f4e817`. The data run through December 2025 only.
 
+These four entries were checked again on 2027-01-01. Their full SHA-256 values match the candidate copy, a fresh download from the candidate store, the store's file records and the scoring code's pinned values. The check is recorded in `prospective/freeze_entries/B2_CORE_FOUR_FINAL_ENTRIES.md` at research commit `4d76dc9`. The Status column changes to final only when both authors record these four files and the Section 3 quantities as final.
+
 Operator mapping (stored V1 mapping, plan Section 4): `per_origin.parquet`, SHA-256 `b8411205d9580d0dd6c1f52faeec5303ae6ecbd3723a5795d281adb206472fd0`. It has 1,677 operators, and only the columns origin and operator are used.
 
 ## 2. Secondary models (plan Section 3)
@@ -42,25 +44,27 @@ This is a check that the published code reproduces the archived result. It is no
 
 If a secondary model's scoring code is not final before the window's data are collected, its comparison is reported as unavailable, with the reason (plan Section 3).
 
-## 3. Open rules (pending; not part of the two main contrasts)
+## 3. Rules recorded before the freeze (not part of the two main contrasts)
 
-| Rule | Plan reference | Status | Code |
+The specifications below were recorded on 2027-01-01 in a specification record that resolves each open item against the plan first and the V1 code second. They are implemented at research commit `4d76dc9`. The code hashes are in Section 5.
+
+| Rule | Plan reference | Recorded specification | Code |
 |---|---|---|---|
-| Largest-operator definition, for “both contrasts without the largest operator” | Section 4 | PENDING: not yet agreed | `largest_operator_sensitivity` stops with an error until agreed |
-| Shuffled-direction pipeline test | Section 7 | PENDING: method not yet agreed, run not yet authorized | `shuffled_directions` stops with an error until agreed |
+| Largest operator, for "both contrasts without the largest operator" | Section 4 | Rank operators by scored swaps over the window actually scored (3 or 6 months). Count on the scored rows' operator labels only, after the window is built and before any direction is read. Exclude one operator, identified once, from both contrasts and both weightings. Ties go by descending count, then ascending stored operator code. Use fresh draws (2,000, seed 20261128) over the remaining operators. Report estimates and 95% intervals only, with no reading-table verdict, plus the excluded operator's share of scored swaps | `prospective/scorer/largest_operator.py`, called from `score.py` |
+| Class C exploratory tests | Section 5 | Class C is the K = 3 class with the largest total gap response (stored class counts 568 / 3,022 / 259). Weights are the stored class C memberships. The cells are gap ≥ +5 bp and gap ≤ −5 bp. A cell needs at least 1,000 weighted swaps and at least 20 operators, where an operator counts if it has a swap in the cell from an address with membership above 0.5. A cell without support is marked insufficient support, and no spread that needs it is reported. If the lagged baseline lacks support, no timing difference is reported. The recurrence check uses all scored swaps and the lagged gap. The timing test uses the common sample (all pool prices available, every exchange close within 2 s), is read on G_NEW with S1 shown beside it, and uses shared draws. The routing test uses scored swaps that are the only Uniswap v3 swap of their transaction, with the lagged gap. Intervals use the operator draws of Section 4 (2,000, seed 20261128). A draw that leaves a supported cell empty stops the run | `prospective/scorer/classc.py`, `realdata/conditional_policy/t0/timing.py` |
+| Shuffled-direction pipeline test | Section 7 | A real-data run on October–November 2026, which is outside the original test period. Directions are permuted uniformly within each UTC calendar month, across all addresses and operators, on all rows read. Seed 20261231, with one identical repeat, and the four core models. Outputs are sealed and not opened before the window is scored. The pass criteria are non-numerical: completion, gates, schema, finiteness, byte-identical repeats and frame consistency | `prospective/shuffled_direction/` (harness, scheme, specification file) |
 
-When each rule is agreed, its code hash and the date are added here before any data from the window are collected.
-
-**Class C exploratory tests (plan Section 5): scoring code not implemented, unresolved.** At research commit `a36456d`, the scoring code for the Section 5 class C tests does not exist. This covers the gap spreads and the timing and routing comparisons. Only the cell support rule (at least 1,000 weighted swaps and at least 20 operators) is implemented. This does not affect the two main contrasts of Section 4. No class C timing or routing result is claimed as frozen by this file. Before any class C result is reported, a separate implementation must be reviewed by both authors, with its own checksum record.
+Class C results are exploratory and do not affect the two main contrasts of Section 4. Class C has not yet been run on real data. Its real-data inputs (transaction legs and 1-second exchange prices) need a historical re-collection of October–November 2026, which has not been done. The shuffled-direction run therefore did not compute class C.
 
 ## 4. Pre-freeze checks (already done, no window data)
 
 - The model files in Sections 1 and 2 were downloaded again on 2027-01-01 from the candidate store, and their SHA-256 values matched. The operator mapping is not in that store and was not downloaded again; its SHA-256 was checked when the scoring code loaded it. A load-only check with the scoring code below passed, and nothing was scored.
 - October–November 2026 (already scored): the design used for the later window gives the same scored rows, in the same order, with bitwise-identical state matrices, missingness and operator mapping as the path that produced the recorded October–November scores.
+- Shuffled-direction run (Section 3), 2027-01-01, run once on the analysis machine. Code: research commit `8aa9bdc99923d270313e10ed4a4fa872892c5cc7`, whose tree is identical to `4d76dc9`. Input frame: the recorded October–November 2026 monthly frame, SHA-256 `9fe0b68d277778ce00b81cb0c553b8fcfc769d212c052093104a06deb96a50b0`, unchanged after the run. Only rows from 2026-10-01 to before 2026-12-01 were read; no original test-period rows and no window rows were read. Verdict: **PASS**. All checks passed, the support check selected 3 months, and the two repeats are byte-identical (output SHA-256 `a04957009d746a9e9b9dc9b3e9e7b9b64d477aaba2eba083d4449f70ca3c487e`, shuffled frame SHA-256 `50dc199562f1ad3eea50992b30379a915b9cbe0031e472a51c1693627dc8a146`). The outputs are sealed and were not opened. Run record SHA-256: `9ad8aadb468dc62430ae0c4401562ab885056d9fc861fa4f14e2e1281ff72644`.
 
 ## 5. Code
 
-Research code repository `egpivo/onchain-trading-behavior-research` (to be released after scoring, plan Section 7), commit `a36456db782b98ac62db0c59267934ff2d755f00`. Python 3.13; numpy 2.5.4, scipy 1.18.1, pandas 3.0.6, pyarrow 26.0.0 (`requirements/analysis.lock.txt`).
+Research code repository `egpivo/onchain-trading-behavior-research` (to be released after scoring, plan Section 7), commit `4d76dc96119ac71af3f38f31a3c176b0814069ae`. Its tree is identical to the commit of the shuffled-direction run, `8aa9bdc`. The list below includes the full import closure of the scoring code, empty package files included, as well as the collector, the collection gate, the fitting drivers and the shuffled-direction harness. Python 3.13; numpy 2.5.4, scipy 1.18.1, pandas 3.0.6, pyarrow 26.0.0 (`requirements/analysis.lock.txt`).
 
 `prospective/scorer/adapter.py` turns the collector's files into frame inputs. It is listed for completeness, but it has been tested only on synthetic data so far. A test on real historical data is pending and will be recorded here before the freeze.
 
@@ -70,15 +74,25 @@ c323d43fc081a26d6060cc640c45481c690e21b96cbebf234d490c93a4ead0bb  prospective/op
 6183baf04842dc8ad0650f40aea4720f270f3177974cf3960a6b404bca3a04a7  prospective/scorer/__init__.py
 dec0405e7e9cd6f7a1a1e5ffbed991d2fb687cbdb4783addc77ae3a7411dc5bc  prospective/scorer/adapter.py
 fcd1beb7b21149f2e1b7f416e9f4cc29d3dc97035275a5652656060fbd44f8fd  prospective/scorer/artifacts.py
+6d6990d3107880722168424694c1fc406afc68f4400a6c433733e897e8372fcf  prospective/scorer/classc.py
 eb3ce55b74e4941e5159e57021df2b9c3a3bdf7f9022235cca08b21aaa64cac5  prospective/scorer/design.py
-0d2fa3d955e7eb433e2bbac12c61d9712fe4baa48b2b345856de2d5d2f90d8c0  prospective/scorer/operators.py
-cdf0bd53e99cbab364f9aaa79e6b69da01c3d9907ed78397e5cecfc6a2702852  prospective/scorer/pipeline.py
-4d1cf1ecce177ad0af300e7f06e99e7e1bcead5b90e8feb45a705e3ce52b7034  prospective/scorer/score.py
+bbda02b658d2e7f0a0583a917a4d5507630074e0b64b2dd3108dcbfd58ea4c2d  prospective/scorer/largest_operator.py
+7d79b3bebc2d3fdb70bb2eb199043bcf84e3a4778a2cab1dd9a37f1d4df958ac  prospective/scorer/operators.py
+0b2b24479cce84ce1a9cd2f2333f8018f7b4abecb166ed9de5506d6a6f945fc3  prospective/scorer/pipeline.py
+dbfca285368f388da200159c5d18bc67f2e47f9835e82d43633c55522a8cfb9e  prospective/scorer/score.py
 621b63411d787284f8a78e63b4f043018efde0bae0c033de5e22d63391d050c8  prospective/scorer/support.py
+99243100a21d5abf872b301a43cf11271f9430ea99d6cd383982617d3dd32ed1  prospective/shuffled_direction/__init__.py
+1f65db3f5362759b684a72f08280a9f682c20a9810bdc1fa908b686d15a448ae  prospective/shuffled_direction/config/oct_nov_2026.json
+ee215fd527aa10b3a1eb7c14baf14922fd9f5668fdb11b2db0972be047fc8467  prospective/shuffled_direction/harness.py
+56c93d4ddd95b0fbfa9e9499574060ee44a5c09a63bff0eefa1698fb0d853f19  prospective/shuffled_direction/schemes.py
+5490b7e2175878696dfb8a48fac669f15a0a0497f0b7f7c4e776fe5d31b3324c  prospective/shuffled_direction/spec.py
 c52493fd991680958e6a17ab9f8c70bce13f5f83518d2e5f2508f88bb96f7d30  realdata/__init__.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  realdata/atlas/__init__.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  realdata/atlas/a1/__init__.py
 477f24b2c57dc1dfb3898e2d5e00069da0e70144e3094a18fc879407b48f1829  realdata/atlas/a1/build_a1_panel.py
 f8e2574682c8634fec9b786031490651743583c3c102e700f0ab173dc43fb81e  realdata/atlas/a1/config.py
 84e8ca6b446a7318c9e90d5e874300f493acf46d501a9900f77624e648cec0f6  realdata/atlas/reference.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  realdata/conditional_policy/__init__.py
 6c87abc7041483984e4fd6bc03d8cc7596f0a941febf6bf8cf5e7277fec74a5f  realdata/conditional_policy/freeze/common.py
 ed7b6efc96c69e302880730558f5edb67fb1160579ab4ef8b94a028f533b2291  realdata/conditional_policy/freeze/refit_rule.py
 c7f982180377d41004c102827b955be193eaf0a69e013355da01272b06f20948  realdata/conditional_policy/freeze/refit_smooth.py
@@ -92,14 +106,19 @@ ca03f97c93a2a37bd4790888af5c14a128a57363eaf1c3d0fdcb3bcf2d68326d  realdata/condi
 106ac3ced3ac8b28f27ff4bc784cc7b3687bd927f53241444d864e470f6fdd14  realdata/conditional_policy/stage1a/rules.py
 8294fdb58b5836d81f2e4c0f524ce36d9ba269bd0aad8feae12a4a77e595d652  realdata/conditional_policy/stage1a/run.py
 b16f270b4b97ae77c0637532caa7eacf93e620e790dcc3de84d9d66a38c31e27  realdata/conditional_policy/stage1a/typology.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  realdata/conditional_policy/stage1b/__init__.py
 0946c30a50c058046ff1f51091ef8d706e923dbd01abee39c996b97b757f4c8a  realdata/conditional_policy/stage1b/derive_wsl.py
 2830426142a17403cddcad6adc8f15832dff2cef3c3e64806fe87f17abcb0f08  realdata/conditional_policy/stage1b/frame_pool.py
 088ee45541cc456659dc439695d3bfb74e830a520fee21036dd3303a19027ec4  realdata/conditional_policy/stage1b/window_bounds.py
 d998c9fb7a6dce92d00e509fa2dff0794ade2ef480758d938ce136126edfb6f1  realdata/conditional_policy/t0/__init__.py
 1e563afd018077b284f1d0775c7c66df07bce7f7c6ce05c056aca922b679c4ff  realdata/conditional_policy/t0/bootstrap.py
 678e482b7459eb180b43b01c3742c6d3c687bcc095c1389d0484f4d41624da3e  realdata/conditional_policy/t0/spec.py
+63a84e84efc111bf39d6b37997dae04f228bfe512ec0a41ad6774eed1fa9c157  realdata/conditional_policy/t0/timing.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  realdata/m_world/__init__.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  realdata/m_world/phase0/__init__.py
 4a329dbdb4b7251184ba63662f212e30de1b1d4e4ddb92b9ab28ef24a2fcda8b  realdata/m_world/phase0/routing.py
 e69c22653f0ad5f9b7aea285ea3e55495b0e8fe310206a074c5d14466bb7251f  realdata/m_world/phase0/schema.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  realdata/n0/__init__.py
 acc03f49c62d63b2413712e9b70fe457182774a191ff3e5dbd5cb122bde107f5  realdata/n0/config.py
 99da4ed0ee7f285cebf0f710cf8db0fcb0ea08c8929c5b7986c03b5aa5f8786e  realdata/n0/construct_opportunities.py
 8c8f5e6faceb1a8ec6da70d64a2cb5715e5e9a35e0a678261fc485a367973c1e  reproduction/safe_pickle.py
